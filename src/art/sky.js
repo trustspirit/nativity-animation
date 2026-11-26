@@ -30,7 +30,8 @@ export function nebula(ctx, parent, { seed = 1, rgb = [90, 200, 240], opacity = 
     }
     g.putImageData(img, 0, 0);
   });
-  const node = el('image', { href, x: -drift * 2, y: 0, width: W + drift * 4, height: H, preserveAspectRatio: 'none', opacity }, parent);
+  const margin = Math.abs(drift) * 2 + 40;   // wider than the frame, so drifting never shows an edge
+  const node = el('image', { href, x: -margin, y: -20, width: W + margin * 2, height: H + 40, preserveAspectRatio: 'none', opacity }, parent);
   return { node, update(t) { tf(node, `translate(${r1(wave(t, period, seed * 0.13) * drift)} 0)`); } };
 }
 

@@ -120,8 +120,9 @@ export function robed(ctx, parent, opts = {}) {
   }
   ink(skirt, `M-61,-236 C-62,-170 -64,-100 -66,${spec.hem} L54,${spec.hem} C52,-100 50,-170 49,-236Z`);
   ink(upper, 'M-28,-400 C-52,-360 -58,-290 -60,-210 L-61,-176 L50,-176 C49,-240 44,-292 32,-345 C26,-385 12,-408 -6,-412Z');
-  if (spec.rich) { hemHoles(skirt, -54, 44, spec.hem - 14, 14, 3.4); hemHoles(skirt, -47, 37, spec.hem - 30, 14, 2); }
-  else if (kind === 'joseph') hemHoles(skirt, -52, 40, spec.hem - 12, 13);
+  const hem = el('g', {}, skirt);                         // hidden while kneeling, when the hem is below the ground line
+  if (spec.rich) { hemHoles(hem, -54, 44, spec.hem - 14, 14, 3.4); hemHoles(hem, -47, 37, spec.hem - 30, 14, 2); }
+  else if (kind === 'joseph') hemHoles(hem, -52, 40, spec.hem - 12, 13);
   ink(upper, 'M-62,-252 C-30,-240 20,-240 48,-250 L48,-232 C20,-222 -30,-222 -62,-234Z');   // sash
 
   const head = el('g', {}, upper);
@@ -152,6 +153,7 @@ export function robed(ctx, parent, opts = {}) {
       tf(nearLeg, `translate(7 ${HIP + 150 * k}) rotate(${r1(22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
       tf(farLeg, `translate(-7 ${HIP + 150 * k}) rotate(${r1(-22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
       op(lap, k > 0.5 ? 1 : 0);
+      op(hem, k > 0.2 ? 0 : 1);
       tf(body, `translate(0 ${r1(150 * k + bob)})`);
       tf(upper, `rotate(${r1(bow)} 0 ${HIP})`);
       tf(head, `rotate(${r1(nod)} 2 -404)`);

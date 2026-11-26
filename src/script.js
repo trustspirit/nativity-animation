@@ -130,3 +130,6 @@ export const CUES = SCENES.flatMap((scene) => NARRATION[scene.id].map(([at, leng
   if (source) { cue.source = source; cue.verified = true; }
   return cue;
 }));
+
+/** The closing card. `credit` is an optional last line, e.g. the name of the ward and quorum. */
+export const CLOSING = { title: '큰 기쁨의 좋은 소식', source: '누가복음 2:10', credit: '' };

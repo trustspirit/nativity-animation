@@ -44,7 +44,7 @@ export function manger(ctx, parent, { x = 0, y = 0, scale = 1, seed = 9 } = {}) 
   straw(80, 38);
   ink(node, 'M-78,0 L44,-96 L60,-86 L-58,6Z'); ink(node, 'M78,0 L-44,-96 L-60,-86 L58,6Z');
   ink(node, 'M-110,-156 L110,-156 L84,-78 L-84,-78Z');
-  return { node, /** Where the Child lies, in the manger's own coordinates. */ bed: [-8, -176], front() { straw(40, 20); }, update() {} };
+  return { node, /** Where the Child lies, in the manger's own coordinates. */ bed: [-8, -186], front() { straw(40, 20); }, update() {} };
 }
 
 /** A hanging lamp with a flickering glow. */

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>contact sheet</title>
+<style>body{margin:0;background:#111;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}iframe{width:100%;aspect-ratio:16/9;border:0}</style>
+<body>
+<script>
+// Development aid: ?t=10,20,30 shows the film at several moments side by side.
+const times = (new URLSearchParams(location.search).get('t') || '0').split(',');
+for (const t of times) { const f = document.createElement('iframe'); f.src = `../index.html?export=1&sub=1&t=${t}`; document.body.append(f); }
+</script>
