@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>실루엣 모음</title>
+<style>
+  body { margin: 0; background: #14101c; color: #fff6dc; font-family: -apple-system, 'Apple SD Gothic Neo', sans-serif; }
+  header { padding: 14px 20px; font-size: 14px; display: flex; gap: 16px; align-items: center; }
+  header input { width: 320px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; padding: 0 20px 40px; }
+  figure { margin: 0; background: #1d1728; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { padding: 6px 10px; font-size: 13px; color: #cdbfa0; }
+</style>
+</head>
+<body>
+<header><strong>실루엣 모음</strong><label>시간 <input id="time" type="range" min="0" max="20" step="0.05" value="0"></label><span id="tv">0.0s</span><label><input id="run" type="checkbox"> 재생</label></header>
+<div id="grid"></div>
+<script type="module" src="src/gallery.js"></script>
+</body>
+</html>

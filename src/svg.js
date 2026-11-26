@@ -22,16 +22,16 @@ export function rng(seed = 1) {
 export const r1 = (v) => Math.round(v * 10) / 10;
 export const r2 = (v) => Math.round(v * 100) / 100;
 
-/** Per-scene drawing context: a root group, its <defs>, and unique ids. */
-export function makeCtx(root) {
+/** Per-scene drawing context: a root group, its <defs>, and ids unique within `prefix`. */
+export function makeCtx(root, prefix = 'f') {
   let counter = 0;
   const defs = el('defs', {}, root);
   return {
     root, defs, el, rng, W, H,
-    id: (prefix = 'd') => `${prefix}${++counter}`,
+    id: (kind = 'd') => `${prefix}${kind}${++counter}`,
     /** Add a linear or radial gradient and return its url() reference. */
     gradient(type, attrs, stops) {
-      const id = `g${++counter}`;
+      const id = `${prefix}g${++counter}`;
       const g = el(type === 'radial' ? 'radialGradient' : 'linearGradient', { id, ...attrs }, defs);
       for (const [offset, color, opacity] of stops) el('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, g);
       return `url(#${id})`;
