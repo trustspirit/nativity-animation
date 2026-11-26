@@ -1,0 +1,87 @@
+@font-face { font-family: 'Nanum Myeongjo'; font-weight: 700; src: url('fonts/NanumMyeongjo-Bold.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('fonts/NanumMyeongjo-ExtraBold.ttf') format('truetype'); font-display: block; }
+
+:root { --ink: #08050d; --paper: #fff6dc; --gold: #e9c26b; --ui: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #030208; color: var(--paper); overflow: hidden; }
+body { display: grid; place-items: center; font-family: 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif; }
+
+#stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; background: #030208; container-type: size; }
+#film, #vignette, #grain, #fade { position: absolute; inset: 0; width: 100%; height: 100%; }
+#film { display: block; }
+#vignette { pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(2, 1, 10, .82) 100%); }
+#grain { pointer-events: none; opacity: .5; mix-blend-mode: overlay; background-size: 256px 256px; }
+#fade { pointer-events: none; background: #030208; opacity: 0; }
+
+/* subtitles: sit on the black ground band at the bottom of every scene */
+#subs { position: absolute; left: 4%; right: 4%; bottom: 4.6%; text-align: center; pointer-events: none; }
+#sub-line { font-size: 2.7cqw; font-weight: 700; line-height: 1.42; white-space: pre-line; color: var(--paper);
+  text-shadow: 0 .12cqw 1cqw rgba(3, 2, 10, 1), 0 0 .25cqw rgba(3, 2, 10, .95); }
+#sub-role { display: none; font-size: 1.12cqw; letter-spacing: .3em; padding-bottom: .35em; margin-bottom: .5em; border-bottom: 1px solid currentColor; }
+body.rehearse #sub-role:not(:empty) { display: inline-block; }
+body.no-subs #subs { visibility: hidden; }
+#subs.dim #sub-line { opacity: .38; }
+
+/* rehearsal panel */
+#rehearsal { display: none; position: absolute; top: 3%; left: 2.4%; width: 34%; padding: 1.1cqw 1.3cqw; font-family: var(--ui);
+  background: rgba(6, 5, 16, .78); border: 1px solid rgba(233, 194, 107, .45); }
+body.rehearse #rehearsal { display: block; }
+#re-now { display: flex; gap: .8em; align-items: baseline; font-size: 1.25cqw; }
+#re-num { color: var(--gold); font-variant-numeric: tabular-nums; }
+#re-role { font-weight: 600; }
+#re-warn { display: none; margin-left: auto; font-size: .95cqw; color: #ffb4a0; }
+#rehearsal.unverified #re-warn { display: inline; }
+#re-bar { height: .45cqw; margin: .8cqw 0; background: rgba(255, 246, 220, .16); }
+#re-bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+#re-next { font-size: 1.05cqw; line-height: 1.5; color: rgba(255, 246, 220, .72); min-height: 3em; white-space: pre-line; }
+#re-next b { color: var(--gold); font-weight: 600; }
+#re-help { margin-top: .7cqw; font-size: .82cqw; color: rgba(255, 246, 220, .45); }
+#countdown { display: none; position: absolute; inset: 0; place-items: center; font-size: 22cqw; font-weight: 800; color: var(--paper); background: rgba(3, 2, 8, .55); }
+#countdown.on { display: grid; }
+
+/* controls */
+#controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.2% .8%; font-family: var(--ui); font-size: 13px;
+  background: linear-gradient(transparent, rgba(3, 2, 8, .9) 55%); opacity: 0; transition: opacity .25s; }
+body.ui #controls, body.rehearse #controls { opacity: 1; }
+#progress { position: relative; height: 14px; cursor: pointer; }
+#progress::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: rgba(255, 246, 220, .22); }
+#progress > i { position: absolute; left: 0; top: 5px; height: 4px; width: 0; background: var(--gold); }
+#marks span { position: absolute; top: 2px; width: 1px; height: 10px; background: rgba(255, 246, 220, .55); }
+#buttons { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+#buttons .spacer { flex: 1; }
+#controls button, #controls select { font: inherit; color: var(--paper); background: rgba(8, 8, 24, .6); border: 1px solid rgba(233, 194, 107, .55); padding: 6px 11px; cursor: pointer; }
+#controls button:hover, #controls button.on { background: rgba(233, 194, 107, .28); }
+#scenes button { padding: 6px 9px; min-width: 30px; }
+#b-focus { display: none; }
+body.rehearse #b-focus { display: inline-block; }
+#time { font-variant-numeric: tabular-nums; min-width: 96px; }
+
+/* export: nothing but the film (and subtitles when asked for) */
+body.export { cursor: none; }
+body.export #controls, body.export #rehearsal, body.export #countdown { display: none !important; }
+body.export #stage { width: 100vw; height: 100vh; }
+
+/* print view */
+#print { display: none; }
+body.print { overflow: auto; background: #fff; color: #111; display: block; }
+body.print #stage { display: none; }
+body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
+#print h1 { font-family: 'Nanum Myeongjo', serif; font-size: 26px; margin: 0 0 4px; }
+#print h2 { font-family: 'Nanum Myeongjo', serif; font-size: 19px; margin: 34px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #111; }
+#print .meta { color: #666; font-size: 13px; }
+#print .cue { display: grid; grid-template-columns: 44px 62px 118px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ddd; font-size: 15px; break-inside: avoid; }
+#print .cue .n, #print .cue .t { color: #777; font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 2px; }
+#print .cue .r { font-weight: 600; }
+#print .cue .x { white-space: pre-line; font-family: 'Nanum Myeongjo', serif; font-size: 17px; }
+#print .cue .s { display: block; font-family: var(--ui); font-size: 12px; color: #777; }
+#print .cue .s.warn { color: #b3261e; }
+#print .cue.other { color: #aaa; }
+#print .cue.other .x { font-size: 14px; }
+#print section.reader { break-before: page; }
+#print .toolbar { position: sticky; top: 0; background: #fff; padding: 10px 0; display: flex; gap: 8px; border-bottom: 1px solid #ddd; }
+#print .toolbar button { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
+@media print { #print .toolbar { display: none; } body.print #print { padding: 0; max-width: none; } }
+
+/* in rehearsal the control bar stays up, so lift the subtitle clear of it */
+body.rehearse #subs { bottom: 9.5%; }
+body.ui:not(.rehearse) #subs { bottom: 9.5%; }
