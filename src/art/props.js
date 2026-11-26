@@ -138,7 +138,6 @@ export function templeColumns(ctx, parent, { x = 0, y = 730, count = 5, gap = 30
     el('path', { d: `M${cx - 34},${y} L${cx - 26},${top + 46} L${cx - 44},${top + 20} L${cx - 44},${top} L${cx + 44},${top} L${cx + 44},${top + 20} L${cx + 26},${top + 46} L${cx + 34},${y} L${cx + 50},${y} L${cx + 50},${y + 16} L${cx - 50},${y + 16} L${cx - 50},${y}Z` }, node);
   }
   el('rect', { x: x - 200, y: top - 70, width: (count - 1) * gap + 400, height: 74 }, node);
-  for (let px = x - 180; px < x + (count - 1) * gap + 180; px += 46) el('rect', { x: px, y: top - 28, width: 22, height: 12, fill: HOLE, opacity: 0.35 }, node);
   return { node, top, update() {} };
 }
 

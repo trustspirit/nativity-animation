@@ -94,10 +94,10 @@ export function camel(ctx, parent, opts = {}) {
   ink(neck, 'M208,-454 L204,-476 L220,-460Z');
   el('circle', { cx: 244, cy: -442, r: 3, fill: HOLE }, neck);
   ink(neck, 'M222,-418 C230,-390 222,-366 210,-350', { fill: 'none', 'stroke-width': 3 });   // rein
-  // saddle-cloth with a fringe of light
+  // saddle-cloth with a tasselled fringe
   ink(node, 'M-96,-326 C-64,-352 44,-352 74,-326 L86,-246 L-108,-246Z');
   const cloth = el('g', {}, node);
-  for (let x = -98; x <= 78; x += 16) { el('circle', { cx: x, cy: -258, r: 3.4, fill: HOLE }, cloth); ink(cloth, `M${x - 3},-246 l3,22 l3,-22Z`); }
+  for (let x = -98; x <= 78; x += 16) ink(cloth, `M${x - 3},-246 l3,22 l3,-22Z`);
   if (rider) {
     const r = el('g', { transform: 'translate(-12 -340)' }, node);
     ink(r, 'M-40,4 C-48,-60 -34,-118 -8,-136 C18,-130 34,-92 40,-36 L46,4Z');

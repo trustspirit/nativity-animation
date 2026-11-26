@@ -2,7 +2,6 @@
 // Origin is at the feet; figures face right unless `flip` is set. Only the Child and angels are light.
 import { el, r1, r2, tf, op, INK } from '../svg.js';
 
-const HOLE = '#ffcf7a';   // light showing through cut-out ornaments
 const LIGHT = '#fff8e0';
 
 /** A positioned, optionally mirrored group. */
@@ -10,11 +9,6 @@ function stand(parent, { x = 0, y = 0, scale = 1, flip = false }, attrs = {}) {
   return el('g', { transform: `translate(${r1(x)} ${r1(y)}) scale(${flip ? -scale : scale} ${scale})`, ...attrs }, parent);
 }
 const ink = (parent, d, extra = {}) => el('path', { d, ...extra }, parent);
-/** A row of small holes along a hem, the classic shadow-puppet ornament. */
-function hemHoles(parent, x0, x1, y, step = 12, r = 3.2) {
-  for (let x = x0; x <= x1; x += step) el('circle', { cx: x, cy: y, r, fill: HOLE }, parent);
-}
-
 // ---------------------------------------------------------------- Mary
 
 const MARY_HEAD = [
@@ -34,11 +28,9 @@ export function mary(ctx, parent, opts = {}) {
   if (pose === 'stand') {
     ink(node, 'M-34,-338 C-60,-300 -72,-190 -80,-70 L-86,0 L74,0 C68,-120 58,-250 36,-330Z');
     ink(node, 'M-36,-378 C-62,-340 -88,-250 -100,-150 C-108,-80 -112,-30 -110,0 L-58,0 C-56,-90 -42,-210 -16,-300Z');
-    hemHoles(node, -100, -64, -16);
   } else {
     ink(node, 'M-40,-290 C-70,-250 -90,-170 -100,-90 C-106,-40 -110,-10 -104,0 L124,0 C136,-10 132,-32 112,-46 C84,-66 54,-78 32,-84 C42,-130 46,-200 32,-282Z');
     ink(node, 'M-34,-330 C-56,-300 -84,-250 -100,-180 C-114,-110 -124,-40 -120,0 L-38,0 C-36,-60 -30,-130 -18,-190 C-10,-236 0,-268 12,-290Z');
-    hemHoles(node, -104, -56, -16);
   }
   const upper = el('g', { transform: `translate(0 ${lift})` }, node);
   const head = el('g', {}, upper);
@@ -83,11 +75,11 @@ const KINDS = {
 
 const CROWNS = [
   // spiked crown
-  (g) => { ink(g, 'M-24,-470 L-26,-512 L-12,-494 L-2,-520 L8,-494 L22,-518 L30,-492 L42,-508 L38,-468Z'); [[-8, -482], [8, -484], [24, -482]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, fill: HOLE }, g)); },
+  (g) => { ink(g, 'M-24,-470 L-26,-512 L-12,-494 L-2,-520 L8,-494 L22,-518 L30,-492 L42,-508 L38,-468Z'); },
   // round turban with a plume
-  (g) => { ink(g, 'M-30,-462 C-40,-498 -14,-526 12,-524 C38,-522 52,-498 42,-464Z'); ink(g, 'M10,-520 C8,-548 20,-566 36,-570 C30,-552 28,-536 26,-518Z'); el('circle', { cx: 12, cy: -492, r: 4.5, fill: HOLE }, g); },
+  (g) => { ink(g, 'M-30,-462 C-40,-498 -14,-526 12,-524 C38,-522 52,-498 42,-464Z'); ink(g, 'M10,-520 C8,-548 20,-566 36,-570 C30,-552 28,-536 26,-518Z'); },
   // tall pointed cap
-  (g) => { ink(g, 'M-28,-464 C-22,-506 -4,-544 10,-560 C22,-540 36,-504 40,-466Z'); [[2, -480], [10, -500], [10, -522]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, fill: HOLE }, g)); },
+  (g) => { ink(g, 'M-28,-464 C-22,-506 -4,-544 10,-560 C22,-540 36,-504 40,-466Z'); },
 ];
 
 /**
@@ -120,9 +112,6 @@ export function robed(ctx, parent, opts = {}) {
   }
   ink(skirt, `M-61,-236 C-62,-170 -64,-100 -66,${spec.hem} L54,${spec.hem} C52,-100 50,-170 49,-236Z`);
   ink(upper, 'M-28,-400 C-52,-360 -58,-290 -60,-210 L-61,-176 L50,-176 C49,-240 44,-292 32,-345 C26,-385 12,-408 -6,-412Z');
-  const hem = el('g', {}, skirt);                         // hidden while kneeling, when the hem is below the ground line
-  if (spec.rich) { hemHoles(hem, -54, 44, spec.hem - 14, 14, 3.4); hemHoles(hem, -47, 37, spec.hem - 30, 14, 2); }
-  else if (kind === 'joseph') hemHoles(hem, -52, 40, spec.hem - 12, 13);
   ink(upper, 'M-62,-252 C-30,-240 20,-240 48,-250 L48,-232 C20,-222 -30,-222 -62,-234Z');   // sash
 
   const head = el('g', {}, upper);
@@ -141,7 +130,6 @@ export function robed(ctx, parent, opts = {}) {
   if (gift) {
     const box = el('g', { transform: 'translate(8 150)' }, nearArm);
     ink(box, 'M-26,-22 L26,-22 L30,22 L-30,22Z'); ink(box, 'M-28,-22 C-28,-48 28,-48 28,-22Z');
-    el('circle', { cx: 0, cy: -2, r: 5, fill: HOLE }, box); [[-16, 10], [0, 12], [16, 10]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: 2.4, fill: HOLE }, box));
   }
 
   const restArm = staff ? 36 : (gift ? 62 : 6);
@@ -153,7 +141,6 @@ export function robed(ctx, parent, opts = {}) {
       tf(nearLeg, `translate(7 ${HIP + 150 * k}) rotate(${r1(22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
       tf(farLeg, `translate(-7 ${HIP + 150 * k}) rotate(${r1(-22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
       op(lap, k > 0.5 ? 1 : 0);
-      op(hem, k > 0.2 ? 0 : 1);
       tf(body, `translate(0 ${r1(150 * k + bob)})`);
       tf(upper, `rotate(${r1(bow)} 0 ${HIP})`);
       tf(head, `rotate(${r1(nod)} 2 -404)`);
