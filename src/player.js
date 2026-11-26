@@ -8,7 +8,7 @@ import { makeCtx } from './svg.js';
 import { builders } from './scenes/index.js';
 import { renderSubtitles, roleLabel } from './subtitles.js';
 import { renderPrint } from './print.js';
-import { SOUNDTRACK } from './music.js';
+import { SOUNDTRACK, TRACKS, musicAt } from './music.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -59,22 +59,54 @@ function renderChrome(t, index) {
   [...$('scenes').children].forEach((b, i) => b.classList.toggle('on', i === index));
 }
 
-// ---------- background music (preview only; exported films get it from tools/music.mjs) ----------
-// The film's clock is the master. The audio element is started, stopped and nudged to follow it.
-const music = { audio: null, on: true };
+// ---------- background music ----------
+// The film's clock is the master; the sound is started, stopped and nudged to follow it.
+// Two sources: a soundtrack file built by `npm run music` (used when it is there, e.g. on your own
+// computer), otherwise the recordings are played one after another straight from the Church's servers.
+// One <audio> element does all the playing, so a phone that allowed the first play() allows the rest.
+const music = { audio: null, on: true, mode: null, loaded: -1, pending: null };
+
 function loadMusic() {
   if (state.exporting) return;
-  const audio = new Audio(SOUNDTRACK);
+  const audio = new Audio();
   audio.preload = 'auto'; audio.volume = 0.6;
-  audio.addEventListener('loadedmetadata', () => { music.audio = audio; $('b-music').hidden = false; syncMusic(); }, { once: true });
-  audio.addEventListener('error', () => {});      // no soundtrack built yet: the film simply plays silent
+  audio.addEventListener('loadedmetadata', () => {
+    if (!music.mode) { music.mode = 'file'; music.audio = audio; $('b-music').hidden = false; }
+    if (music.pending !== null) { audio.currentTime = music.pending; music.pending = null; }
+    syncMusic();
+  });
+  audio.addEventListener('error', () => {
+    if (music.mode) return;                     // a stream hiccup: leave it, the next sync tries again
+    music.mode = 'stream'; music.audio = audio; $('b-music').hidden = false;
+    syncMusic();
+  });
+  // ?music=stream skips the local file, to hear what a visitor to the web page hears
+  if (params.get('music') === 'stream') { music.mode = 'stream'; music.audio = audio; $('b-music').hidden = false; }
+  else audio.src = SOUNDTRACK;
+  window.__music = music;
 }
+
+/** Point the element at one of the Church's recordings (loading it if it is not the current one). */
+function cue(index, offset) {
+  const audio = music.audio;
+  if (music.loaded !== index) { music.loaded = index; music.pending = offset; audio.src = TRACKS[index].url; return false; }
+  if (music.pending !== null) return false;     // still loading
+  if (Math.abs(audio.currentTime - offset) > 0.3) audio.currentTime = offset;
+  return true;
+}
+
 function syncMusic() {
   const audio = music.audio;
   if (!audio) return;
   $('b-music').classList.toggle('on', music.on);
-  const shouldPlay = music.on && state.playing && state.mode !== 'print';
-  if (Math.abs(audio.currentTime - state.t) > 0.25) audio.currentTime = Math.min(state.t, audio.duration || state.t);
+  let shouldPlay = music.on && state.playing && state.mode !== 'print';
+  if (music.mode === 'file') {
+    if (Math.abs(audio.currentTime - state.t) > 0.25) audio.currentTime = Math.min(state.t, audio.duration || state.t);
+  } else {
+    const now = musicAt(state.t);
+    if (now.index >= 0) shouldPlay = cue(now.index, now.offset) && shouldPlay;
+    else { shouldPlay = false; if (music.on && now.next >= 0) cue(now.next, 0); }   // a pause: get the next piece ready
+  }
   if (shouldPlay && audio.paused) audio.play().catch(() => {});
   if (!shouldPlay && !audio.paused) audio.pause();
 }

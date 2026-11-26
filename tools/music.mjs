@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRACKS, SOUNDTRACK, layoutTracks } from '../src/music.js';
+import { TRACKS, SOUNDTRACK, LEAD, TRAIL, layoutTracks } from '../src/music.js';
 import { DURATION } from '../src/script.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -52,8 +52,6 @@ async function musicLength(file) {
   // keep a little of the silence so the last chord can ring out
   return tail && tail[1] > total - 0.2 ? Math.min(total, tail[0] + 0.8) : total;
 }
-
-const LEAD = 2.5, TRAIL = 2;   // the film fades in and out; the music waits for it and is done before it
 
 async function build() {
   const files = TRACKS.map((t) => resolve(ROOT, 'music', t.file));
