@@ -1,0 +1,6 @@
+docs/
+.superpowers/
+out/
+node_modules/
+.playwright-mcp/
+.DS_Store
