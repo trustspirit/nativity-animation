@@ -52,6 +52,7 @@ function fadeAt(t) {
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function renderChrome(t, index) {
+  $('k-loop').classList.toggle('on', !!state.loop);
   $('progress').firstElementChild.style.width = `${(100 * t / DURATION).toFixed(2)}%`;
   $('time').textContent = `${clock(t)} / ${clock(DURATION)}`;
   $('b-play').textContent = state.playing ? '❚❚' : '▶';
@@ -162,18 +163,26 @@ function buildChrome() {
   $('b-rehearse').addEventListener('click', () => setMode(state.mode === 'rehearse' ? 'show' : 'rehearse'));
   $('b-print').addEventListener('click', () => setMode('print'));
   $('b-full').addEventListener('click', fullscreen);
+  // touch screens have no keys: the rehearsal panel carries the same actions as buttons
+  $('k-prev').addEventListener('click', () => gotoCue(cueStep(state.t, -1, CUES, PRE_ROLL)));
+  $('k-next').addEventListener('click', () => gotoCue(cueStep(state.t, +1, CUES, PRE_ROLL)));
+  $('k-loop').addEventListener('click', toggleLoop);
+  $('k-group').addEventListener('click', groupTake);
+  // tapping the picture plays or pauses, and brings the controls up
+  $('screen').addEventListener('click', () => { cancelCountdown(); play(); showControls(); });
   $('progress').addEventListener('click', (e) => {
     const box = $('progress').getBoundingClientRect();
     state.loop = null; seek(DURATION * (e.clientX - box.left) / box.width);
   });
 
-  let hide;
-  document.addEventListener('mousemove', () => {
-    document.body.classList.add('ui');
-    clearTimeout(hide);
-    hide = setTimeout(() => document.body.classList.remove('ui'), 2500);
-  });
+  document.addEventListener('mousemove', showControls);
   document.addEventListener('keydown', onKey);
+}
+let hideControls;
+function showControls() {
+  document.body.classList.add('ui');
+  clearTimeout(hideControls);
+  hideControls = setTimeout(() => document.body.classList.remove('ui'), 2500);
 }
 function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.(); }
 
