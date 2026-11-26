@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --test",
-    "export": "node tools/export.mjs"
+    "export": "node tools/export.mjs",
+    "script": "node tools/script-txt.mjs"
   }
 }

@@ -187,35 +187,35 @@ export function child(ctx, parent, opts = {}) {
   };
 }
 
-const WING = 'M-10,-318 C-60,-400 -150,-452 -250,-430 C-262,-400 -250,-380 -236,-372 C-246,-350 -232,-330 -214,-326 C-222,-300 -206,-284 -186,-284 C-190,-258 -172,-244 -152,-248 C-152,-222 -132,-212 -112,-220 C-108,-198 -86,-192 -68,-204 C-58,-190 -36,-196 -24,-214Z';
-const WING_RIBS = 'M-30,-312 C-90,-372 -160,-412 -232,-408 M-34,-290 C-90,-330 -150,-356 -206,-350 M-36,-266 C-80,-292 -130,-306 -176,-304 M-36,-242 C-66,-256 -100,-264 -134,-262';
-
 /**
- * An angel made of light. `simple` drops the detail for the far-off heavenly host.
- * update({ glow, wing, arm }): glow 0–1, wing flap in degrees, arm raise in degrees.
+ * An angel: a robed figure made of light, with no wings. `simple` drops the detail for the far-off host.
+ * update({ glow, arm, sway }): glow 0–1, arm raise in degrees, sway a gentle drift of the robe in degrees.
  */
 export function angel(ctx, parent, opts = {}) {
   const { simple = false } = opts;
   const node = stand(parent, opts);
-  const robe = ctx.gradient('linear', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, '#fffdf2', 1], [0.55, '#fff3cc', 0.9], [1, '#ffe2a0', 0]]);
-  const feather = ctx.gradient('linear', { x1: 1, y1: 0, x2: 0, y2: 0.4 }, [[0, '#fffdf2', 0.98], [1, '#ffe2a0', 0.35]]);
-  const halo = simple ? null : el('circle', { cy: -300, r: 330, fill: ctx.gradient('radial', {}, [[0, '#fffaf0', 0.9], [0.25, '#ffeeb8', 0.5], [0.6, '#ffd98a', 0.14], [1, '#ffd98a', 0]]) }, node);
-  const farWing = el('g', {}, node), nearWing = el('g', {}, node);
-  el('path', { d: WING, fill: feather, transform: 'scale(-1 1)' }, farWing);
-  el('path', { d: WING, fill: feather }, nearWing);
-  if (!simple) for (const g of [nearWing, farWing]) el('path', { d: WING_RIBS, fill: 'none', stroke: '#ffcf7a', 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: 0.55, transform: g === farWing ? 'scale(-1 1)' : null }, g);
-  el('path', { d: 'M-30,-330 C-54,-280 -70,-170 -92,-36 C-60,-6 62,-6 98,-36 C70,-170 50,-280 30,-330Z', fill: robe }, node);
-  el('circle', { cx: 4, cy: -366, r: 27, fill: '#fffdf2' }, node);
-  const arm = el('g', {}, node);
-  el('path', { d: 'M-12,0 C-14,40 -11,84 -8,112 C-12,120 -10,134 0,134 C10,134 12,120 8,112 C12,84 14,40 13,0Z', fill: '#fffdf2' }, arm);
+  const robe = ctx.gradient('linear', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, '#fffdf2', 1], [0.6, '#fff3cc', 0.92], [1, '#ffe2a0', 0]]);
+  const halo = el('circle', { cy: -300, r: simple ? 240 : 360, fill: ctx.gradient('radial', {}, [[0, '#fffaf0', 0.9], [0.22, '#ffeeb8', 0.5], [0.6, '#ffd98a', 0.14], [1, '#ffd98a', 0]]) }, node);
+  const body = el('g', {}, node);
+  const farArm = el('g', {}, body);
+  el('path', { d: ARM_LIGHT, fill: '#fff3cc' }, farArm);
+  // a long robe with a sleeve-wide shoulder line and a hem that trails off into light
+  el('path', { d: 'M-34,-336 C-52,-300 -62,-230 -70,-150 C-78,-90 -92,-50 -104,-24 C-62,-2 70,-2 110,-26 C92,-56 78,-96 70,-150 C62,-230 52,-300 34,-336 C16,-346 -16,-346 -34,-336Z', fill: robe }, body);
+  if (!simple) el('path', { d: 'M-18,-300 C-26,-220 -34,-140 -52,-50 M8,-300 C8,-210 6,-130 12,-40 M26,-296 C36,-220 46,-140 66,-56', fill: 'none', stroke: '#ffd98a', 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: 0.5 }, body);
+  el('path', { d: 'M-10,-346 L12,-346 L14,-322 L-12,-322Z', fill: '#fffdf2' }, body);
+  el('circle', { cx: 2, cy: -372, r: 27, fill: '#fffdf2' }, body);
+  const arm = el('g', {}, body);
+  el('path', { d: ARM_LIGHT, fill: '#fffdf2' }, arm);
   return {
     node,
-    update({ glow = 1, wing = 0, arm: raise = 70 } = {}) {
+    update({ glow = 1, arm: raise = 70, sway = 0 } = {}) {
       op(node, glow);
-      if (halo) tf(halo, `translate(0 -300) scale(${r2(0.9 + 0.1 * glow)}) translate(0 300)`);
-      tf(nearWing, `rotate(${r1(wing)} -10 -318)`);
-      tf(farWing, `rotate(${r1(-wing)} 10 -318)`);
-      tf(arm, `translate(14 -312) rotate(${r1(-raise)})`);
+      tf(halo, `translate(0 -300) scale(${r2(0.9 + 0.1 * glow)}) translate(0 300)`);
+      tf(body, `rotate(${r1(sway)} 0 -340)`);
+      tf(arm, `translate(22 -318) rotate(${r1(-raise)})`);
+      tf(farArm, `translate(-22 -318) rotate(${r1(raise * 0.35)})`);
     },
   };
 }
+
+const ARM_LIGHT = 'M-15,0 C-22,36 -22,80 -14,108 L-8,116 C-12,124 -10,138 0,138 C10,138 12,124 8,116 L14,108 C20,80 20,36 15,0Z';

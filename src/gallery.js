@@ -121,7 +121,7 @@ cell('천사 (빛) · 멀리 있는 천군', (ctx, root) => {
   el('rect', { width: 800, height: 450, fill: '#0c1238' }, root);
   const a = figures.angel(ctx, root, { x: 260, y: 420, scale: 0.9 });
   const host = [[520, 200, 0.3], [600, 150, 0.24], [680, 220, 0.28], [560, 300, 0.34], [700, 330, 0.3]].map(([x, y, s], i) => figures.angel(ctx, root, { x, y, scale: s, simple: true, flip: i % 2 === 0 }));
-  return (t) => { a.update({ wing: 6 * Math.sin(t * 1.4), arm: 110 + 8 * Math.sin(t) }); host.forEach((h, i) => h.update({ wing: 8 * Math.sin(t * 1.6 + i), arm: 60 })); };
+  return (t) => { a.update({ sway: 1.5 * Math.sin(t * 0.8), arm: 110 + 8 * Math.sin(t) }); host.forEach((h, i) => h.update({ sway: 2 * Math.sin(t * 0.9 + i), arm: 60 })); };
 });
 cell('나귀 (걷기) · 나귀를 탄 마리아', (ctx, root) => {
   ground(root);
