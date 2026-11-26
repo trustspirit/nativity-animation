@@ -79,13 +79,13 @@ export function build(root, ctx) {
     const fear = smooth(seg(t, appear - 0.6, appear + 1)) * (1 - smooth(seg(t, cues[2].start + 1, cues[2].start + 5)));
     const kneel = smooth(seg(t, cues[2].start + 2, cues[2].start + 6)) * (1 - smooth(seg(t, hostOut + 1, hostOut + 4)));
     const going = Math.max(0, t - leave), walk = going * 1.5, travelled = 150 * going;
-    const still = going === 0;
+    const still = going === 0, toFire = still && t < appear - 0.8;   // they turn from the fire to face the angel
     place(elder, 360 + travelled, GROUND, 0.62, false);
-    elder.update({ stride: walk, bow: -10 * fear + 10 * kneel, kneel: kneel * 0.9, nod: -12 * kneel - 8 * fear, armRaise: still ? lerp(36, 130, fear) : null });
-    place(second, 660 + travelled, GROUND, 0.6, still);
-    second.update({ stride: walk + 0.3, bow: -12 * fear + 12 * kneel, kneel, nod: -14 * kneel, armRaise: still ? lerp(10, 150, fear) + 60 * kneel * (1 - fear) : null, farArm: still ? 130 * fear + 50 * kneel : null });
-    place(boy, 770 + travelled * 1.15, GROUND, 0.5, still);
-    boy.update({ stride: walk * 1.2 + 0.6, bow: -8 * fear + 8 * kneel, kneel, nod: -16 * kneel, armRaise: still ? 150 * fear + 20 : null, farArm: still ? 140 * fear : null });
+    elder.update({ stride: still ? 0 : walk, bow: -10 * fear + 10 * kneel, kneel: kneel * 0.9, nod: -12 * kneel - 8 * fear, armRaise: still ? lerp(36, 130, fear) : null });
+    place(second, 660 + travelled, GROUND, 0.6, toFire);
+    second.update({ stride: still ? 0 : walk + 0.3, bow: -12 * fear + 12 * kneel, kneel, nod: -14 * kneel, armRaise: still ? lerp(10, 150, fear) + 60 * kneel * (1 - fear) : null, farArm: still ? 130 * fear + 50 * kneel : null });
+    place(boy, 770 + travelled * 1.15, GROUND, 0.5, toFire);
+    boy.update({ stride: still ? 0 : walk * 1.2 + 0.6, bow: -8 * fear + 8 * kneel, kneel, nod: -16 * kneel, armRaise: still ? 150 * fear + 20 : null, farArm: still ? 140 * fear : null });
     for (const { animal, phase } of flock) animal.update({ headBob: 5 * wave(t, 5, phase) - 14 * present });
   };
 }
