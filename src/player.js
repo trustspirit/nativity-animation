@@ -8,6 +8,7 @@ import { makeCtx } from './svg.js';
 import { builders } from './scenes/index.js';
 import { renderSubtitles, roleLabel } from './subtitles.js';
 import { renderPrint } from './print.js';
+import { SOUNDTRACK } from './music.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -57,6 +58,26 @@ function renderChrome(t, index) {
   [...$('scenes').children].forEach((b, i) => b.classList.toggle('on', i === index));
 }
 
+// ---------- background music (preview only; exported films get it from tools/music.mjs) ----------
+// The film's clock is the master. The audio element is started, stopped and nudged to follow it.
+const music = { audio: null, on: true };
+function loadMusic() {
+  if (state.exporting) return;
+  const audio = new Audio(SOUNDTRACK);
+  audio.preload = 'auto'; audio.volume = 0.6;
+  audio.addEventListener('loadedmetadata', () => { music.audio = audio; $('b-music').hidden = false; syncMusic(); }, { once: true });
+  audio.addEventListener('error', () => {});      // no soundtrack built yet: the film simply plays silent
+}
+function syncMusic() {
+  const audio = music.audio;
+  if (!audio) return;
+  $('b-music').classList.toggle('on', music.on);
+  const shouldPlay = music.on && state.playing && state.mode !== 'print';
+  if (Math.abs(audio.currentTime - state.t) > 0.25) audio.currentTime = Math.min(state.t, audio.duration || state.t);
+  if (shouldPlay && audio.paused) audio.play().catch(() => {});
+  if (!shouldPlay && !audio.paused) audio.pause();
+}
+
 // ---------- clock ----------
 let last = 0;
 function tick(now) {
@@ -68,13 +89,14 @@ function tick(now) {
     if (state.loop && state.t >= state.loop.to) state.t = state.loop.from;
     if (state.t >= DURATION) { state.t = DURATION; state.playing = false; }
     render(state.t);
+    syncMusic();
   }
 }
 
-function seek(t) { state.t = clamp(t, 0, DURATION); render(state.t); }
+function seek(t) { state.t = clamp(t, 0, DURATION); render(state.t); syncMusic(); }
 function play(on = !state.playing) {
   if (on && state.t >= DURATION) state.t = 0;
-  state.playing = on; last = performance.now(); render(state.t);
+  state.playing = on; last = performance.now(); render(state.t); syncMusic();
 }
 
 // ---------- modes ----------
@@ -135,6 +157,7 @@ function buildChrome() {
   focus.addEventListener('change', () => { state.focusRole = focus.value; focus.blur(); render(state.t); });
 
   $('b-play').addEventListener('click', () => play());
+  $('b-music').addEventListener('click', () => { music.on = !music.on; syncMusic(); });
   $('b-subs').addEventListener('click', () => { state.subs = !state.subs; applyMode(); });
   $('b-rehearse').addEventListener('click', () => setMode(state.mode === 'rehearse' ? 'show' : 'rehearse'));
   $('b-print').addEventListener('click', () => setMode('print'));
@@ -160,6 +183,7 @@ function onKey(e) {
   const actions = {
     ' ': () => play(),
     c: () => { state.subs = !state.subs; applyMode(); },
+    m: () => { music.on = !music.on; syncMusic(); },
     r: () => setMode(state.mode === 'rehearse' ? 'show' : 'rehearse'),
     f: fullscreen,
     l: toggleLoop,
@@ -196,6 +220,7 @@ function buildGrain() {
 // ---------- start ----------
 buildGrain();
 buildChrome();
+loadMusic();
 applyMode();
 requestAnimationFrame(tick);
 
