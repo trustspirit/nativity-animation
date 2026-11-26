@@ -1,5 +1,6 @@
 // Animals as shadow puppets. Origin at the ground beneath the body; they face right unless flipped.
 import { el, rng, r1, tf, INK } from '../svg.js';
+import { drawHead } from './figures.js';
 
 const HOLE = '#ffcf7a';
 function stand(parent, { x = 0, y = 0, scale = 1, flip = false }) {
@@ -74,47 +75,68 @@ export function sheep(ctx, parent, opts = {}) {
   };
 }
 
+// Camel legs. Each is drawn in its standing pose hanging from its pivot (hip or shoulder);
+// the lower piece hangs from the hock or knee. The hind thigh already slopes back to the hock,
+// so at rest no piece needs rotating and the silhouette is the natural standing camel.
+const HIND_UPPER = 'M-44,-14 C-56,28 -48,82 -30,122 L-8,140 L12,124 C18,90 36,50 44,8 C40,-14 -18,-28 -44,-14Z';
+const HIND_LOWER = 'M-14,-10 C-17,0 -15,12 -11,22 C-9,60 -8,96 -8,110 L-18,120 C-23,130 27,130 22,120 L10,110 C10,96 11,60 12,22 C15,12 15,0 12,-10Z';
+const FORE_UPPER = 'M-27,-12 C-31,30 -21,76 -15,112 L15,112 C20,76 29,30 27,-12Z';
+const FORE_LOWER = 'M-15,-8 C-18,0 -17,10 -12,18 C-10,50 -9,84 -9,104 L-19,114 C-24,124 27,124 22,114 L10,104 C10,84 11,50 12,18 C16,10 17,0 15,-8Z';
+const HOCK = [-9, 132], KNEE = [0, 112];
+
 /**
- * Camel with a fringed saddle-cloth; `rider` seats a crowned traveller on the hump (variant 0–2).
- * update({ stride }).
+ * Dromedary camel in profile: deep chest, belly tucked up to the flank, one hump, a long curved neck.
+ * `rider` seats a traveller on the saddle (variant 0–2 picks his headgear). update({ stride }).
  */
 export function camel(ctx, parent, opts = {}) {
   const { rider = true, variant = 0 } = opts;
   const node = stand(parent, opts);
-  const LEG = 'M-14,0 L14,0 L8,104 L11,198 L20,210 L-13,210 L-9,198 L-8,104Z';
-  const leg = (px) => { const g = el('g', {}, node); ink(g, LEG); return { g, px }; };
-  const farBack = leg(-88), farFront = leg(84);
-  el('path', { d: 'M-150,-256 C-172,-240 -176,-200 -170,-160', fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round' }, node);
-  ink(node, 'M-172,-166 C-178,-146 -174,-132 -166,-126 C-162,-140 -162,-154 -166,-166Z');
-  ink(node, 'M-152,-252 C-152,-302 -112,-332 -62,-332 C-42,-392 22,-402 52,-342 C102,-338 142,-312 152,-272 C158,-232 132,-202 92,-198 C42,-192 -60,-192 -112,-202 C-142,-210 -152,-228 -152,-252Z');
-  const nearBack = leg(-114), nearFront = leg(110);
+  const leg = (upper, lower, px, py, joint) => {
+    const top = el('g', {}, node); ink(top, upper);
+    const low = el('g', {}, top); ink(low, lower);
+    return { top, low, px, py, joint };
+  };
+  const farHind = leg(HIND_UPPER, HIND_LOWER, -112, -258, HOCK), farFore = leg(FORE_UPPER, FORE_LOWER, 146, -234, KNEE);
+
+  el('path', { d: 'M-176,-264 C-194,-252 -200,-214 -194,-178', fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round' }, node);
+  ink(node, 'M-198,-184 C-206,-160 -200,-142 -190,-134 C-186,-150 -186,-168 -190,-184Z');
+  // croup, hump, withers, chest, brisket, belly rising to the flank
+  ink(node, 'M-178,-262 C-180,-298 -160,-320 -132,-328 C-112,-334 -98,-348 -84,-374 C-66,-414 -22,-428 6,-402 C24,-384 36,-358 62,-348 C96,-342 126,-336 150,-320 C172,-302 180,-268 174,-236 C170,-206 152,-186 124,-180 C84,-174 30,-176 -20,-184 C-60,-190 -92,-206 -112,-226 C-132,-242 -162,-242 -178,-262Z');
+
+  const nearHind = leg(HIND_UPPER, HIND_LOWER, -140, -262, HOCK), nearFore = leg(FORE_UPPER, FORE_LOWER, 118, -236, KNEE);
+
   const neck = el('g', {}, node);
-  ink(neck, 'M106,-306 C150,-304 170,-334 176,-374 C180,-404 190,-434 216,-446 L230,-420 C212,-412 208,-392 206,-368 C202,-322 182,-272 138,-246Z');
-  ink(neck, 'M206,-450 C226,-466 258,-462 280,-446 C292,-438 294,-424 284,-418 C266,-410 242,-412 224,-416 C210,-420 202,-436 206,-450Z');
-  ink(neck, 'M208,-454 L204,-476 L220,-460Z');
-  el('circle', { cx: 244, cy: -442, r: 3, fill: HOLE }, neck);
-  ink(neck, 'M222,-418 C230,-390 222,-366 210,-350', { fill: 'none', 'stroke-width': 3 });   // rein
-  // saddle-cloth with a tasselled fringe
-  ink(node, 'M-96,-326 C-64,-352 44,-352 74,-326 L86,-246 L-108,-246Z');
-  const cloth = el('g', {}, node);
-  for (let x = -98; x <= 78; x += 16) ink(cloth, `M${x - 3},-246 l3,22 l3,-22Z`);
+  ink(neck, 'M110,-338 C140,-338 158,-352 172,-386 C184,-418 196,-450 222,-472 C232,-480 246,-482 256,-476 L262,-452 C246,-446 236,-430 228,-404 C218,-368 212,-316 196,-276 C188,-256 180,-244 168,-232 L118,-262Z');
+  ink(neck, 'M222,-474 C236,-496 262,-500 284,-492 C306,-486 330,-474 344,-462 C352,-454 350,-444 342,-442 C346,-436 342,-428 334,-428 C312,-428 290,-434 274,-442 C258,-448 244,-452 232,-456Z');
+  ink(neck, 'M232,-484 C226,-498 228,-510 236,-512 C242,-504 242,-494 240,-485Z');
+  el('circle', { cx: 290, cy: -476, r: 3, fill: HOLE }, neck);
+
+  // saddle: a cloth over the hump with a pommel fore and aft, and tassels along its edge
+  ink(node, 'M-112,-336 C-76,-366 34,-366 70,-340 L88,-262 L-126,-262Z');
+  ink(node, 'M-96,-352 C-104,-376 -100,-398 -88,-408 C-82,-392 -80,-374 -78,-356Z');
+  ink(node, 'M44,-358 C48,-382 58,-400 72,-406 C74,-390 70,-372 64,-356Z');
+  for (let x = -118; x <= 80; x += 18) ink(node, `M${x - 3.5},-262 l3.5,26 l3.5,-26Z`);
+
   if (rider) {
-    const r = el('g', { transform: 'translate(-12 -340)' }, node);
-    ink(r, 'M-40,4 C-48,-60 -34,-118 -8,-136 C18,-130 34,-92 40,-36 L46,4Z');
-    ink(r, 'M-4,-176 C12,-178 24,-168 26,-156 L32,-146 L26,-144 C28,-134 20,-124 8,-124 C-4,-124 -12,-132 -12,-146 L-12,-168Z');
-    ink(r, 'M26,-144 C30,-128 22,-114 8,-112 C-2,-114 -8,-124 -8,-134Z');
-    ink(r, 'M10,-110 C30,-104 54,-92 70,-74 L60,-58 C44,-72 26,-80 6,-82Z');
-    [(g) => ink(g, 'M-16,-164 L-18,-196 L-8,-184 L0,-202 L8,-184 L18,-198 L24,-164Z'),
-     (g) => { ink(g, 'M-20,-160 C-28,-188 -8,-208 10,-206 C28,-204 38,-186 30,-162Z'); ink(g, 'M8,-204 C6,-224 14,-236 26,-240 C22,-226 20,-216 20,-202Z'); },
-     (g) => ink(g, 'M-18,-162 C-14,-192 -2,-218 8,-230 C16,-216 26,-190 28,-164Z')][variant % 3](r);
+    const r = el('g', {}, node);
+    ink(r, 'M-52,-400 C-62,-452 -54,-514 -30,-542 L10,-546 C28,-532 36,-506 40,-476 C46,-448 56,-422 70,-400 C76,-382 70,-358 54,-342 L10,-338 C-16,-354 -42,-374 -52,-400Z');
+    ink(r, 'M0,-522 C26,-510 52,-486 76,-460 L66,-446 C44,-464 20,-478 -6,-486Z');
+    ink(r, 'M66,-456 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0Z');
+    el('path', { d: 'M80,-450 C150,-414 240,-404 334,-436', fill: 'none', 'stroke-width': 2.6 }, r);   // rein
+    drawHead(el('g', { transform: 'translate(-11 -340) scale(0.5)' }, r), 'magus', variant);
   }
-  const legs = [[nearBack, 0], [farFront, 0.05], [farBack, 0.5], [nearFront, 0.55]];
+  const legs = [[nearHind, 0, true], [farFore, 0.05, false], [farHind, 0.5, true], [nearFore, 0.55, false]];
   return {
     node,
     update({ stride = 0 } = {}) {
-      const bob = Math.sin(stride * Math.PI * 4);
-      for (const [l, phase] of legs) tf(l.g, `translate(${l.px} -212) rotate(${r1(15 * Math.sin((stride + phase) * Math.PI * 2))})`);
-      tf(neck, `rotate(${r1(2.5 * bob)} 120 -280)`);
+      for (const [l, offset, hind] of legs) {
+        // stride 0 means standing: all four legs straight under the body
+        const moving = stride !== 0, phase = (stride + offset) * Math.PI * 2;
+        const swing = moving ? Math.sin(phase) : 0, lift = moving ? Math.max(0, Math.cos(phase)) : 0;
+        tf(l.top, `translate(${l.px} ${l.py}) rotate(${r1(-(hind ? 11 : 13) * swing)})`);
+        tf(l.low, `translate(${l.joint[0]} ${l.joint[1]}) rotate(${r1((hind ? 18 : 22) * lift)})`);
+      }
+      tf(neck, `rotate(${r1(2 * Math.sin(stride * Math.PI * 4))} 150 -290)`);
     },
   };
 }

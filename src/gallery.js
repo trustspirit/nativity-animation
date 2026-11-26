@@ -137,10 +137,11 @@ cell('양 · 누운 양 · 어린 양', (ctx, root) => {
   const c = animals.sheep(ctx, root, { x: 640, y: G, scale: 0.5, flip: true, seed: 11 });
   return (t) => { a.update({ headBob: 6 * Math.sin(t), stride: walk(t) }); b.update({ headBob: 4 * Math.sin(t * 0.6) }); c.update({ headBob: 5 * Math.sin(t * 1.3) }); };
 });
-cell('낙타와 박사', (ctx, root) => {
+cell('낙타: 서 있음 · 걷기', (ctx, root) => {
   ground(root);
-  const cs = [0, 1].map((v) => animals.camel(ctx, root, { x: 220 + v * 360, y: G, scale: 0.62, variant: v }));
-  return (t) => cs.forEach((c, i) => c.update({ stride: walk(t) * 0.8 + i * 0.3 }));
+  const a = animals.camel(ctx, root, { x: 210, y: G, scale: 0.7, rider: false });
+  const b = animals.camel(ctx, root, { x: 570, y: G, scale: 0.7, variant: 1 });
+  return (t) => { a.update({ stride: 0 }); b.update({ stride: walk(t) * 0.8 }); };
 });
 cell('마구간 · 등불', (ctx, root) => {
   ground(root);

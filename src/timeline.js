@@ -29,6 +29,17 @@ export const cueByNumber = (n, cues = CUES) => {
 };
 export const cueStart = (n, cues = CUES) => cueByNumber(n, cues).start;
 
+/**
+ * The cue to jump to when stepping one subtitle forward (+1) or back (−1).
+ * A jump parks the playhead `preRoll` seconds before a cue, so "where we are" is the last cue whose
+ * run-up has begun — otherwise stepping back from a fresh jump would skip a cue.
+ */
+export function cueStep(t, direction, cues = CUES, preRoll = 0) {
+  const here = cues.findLastIndex((c) => c.start - preRoll <= t + EPS);
+  const target = Math.max(0, Math.min(cues.length - 1, here + direction));
+  return cues[target] ?? null;
+}
+
 /** Number of Hangul syllable blocks — the unit a reader's pace is measured in. */
 export const syllables = (text) => [...text].filter((ch) => ch >= '가' && ch <= '힣').length;
 
@@ -59,7 +70,11 @@ export function validateScript({ DURATION: duration, SCENES: scenes, ROLES: role
     if (!scene || c.end > scene.end + EPS) errors.push(`${tag}: runs outside its scene`);
     if (c.source !== undefined && typeof c.verified !== 'boolean') errors.push(`${tag}: scripture cue needs a verified flag`);
     if (c.role === 'lord' && !c.source) errors.push(`${tag}: words of the Lord need a scripture source`);
+    if (!c.text.trim()) errors.push(`${tag}: empty text`);
   });
+  // the Lord's words are one verse split across cues: nothing may come between them
+  const lord = cues.map((c, i) => (c.role === 'lord' ? i : -1)).filter((i) => i >= 0);
+  if (lord.length && lord.at(-1) - lord[0] + 1 !== lord.length) errors.push('words of the Lord are interrupted by another speaker');
   if (total > syllableBudget) errors.push(`script is over budget: ${total} syllables (limit ${syllableBudget})`);
   return errors;
 }

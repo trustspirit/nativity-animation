@@ -2,7 +2,7 @@
 // Scenes never read the clock themselves: render(t) is the only way anything gets drawn,
 // which is what makes seeking and frame-by-frame export exact.
 import { DURATION, SCENES, CUES, ROLES } from './script.js';
-import { sceneAt, cueAt, nextCueAfter, prevCue } from './timeline.js';
+import { sceneAt, cueAt, nextCueAfter, cueStep } from './timeline.js';
 import { clamp, seg } from './easing.js';
 import { makeCtx } from './svg.js';
 import { builders } from './scenes/index.js';
@@ -60,14 +60,15 @@ function renderChrome(t, index) {
 // ---------- clock ----------
 let last = 0;
 function tick(now) {
+  requestAnimationFrame(tick);          // scheduled first, so one bad frame can never stop the film
+  const elapsed = now - last;
+  last = now;
   if (state.playing) {
-    state.t += (now - last) / 1000;
+    state.t += elapsed / 1000;
     if (state.loop && state.t >= state.loop.to) state.t = state.loop.from;
     if (state.t >= DURATION) { state.t = DURATION; state.playing = false; }
     render(state.t);
   }
-  last = now;
-  requestAnimationFrame(tick);
 }
 
 function seek(t) { state.t = clamp(t, 0, DURATION); render(state.t); }
@@ -87,7 +88,7 @@ function applyMode() {
   if (state.mode === 'print') { play(false); renderPrint($('print'), () => setMode('show')); }
   else render(state.t);
 }
-function setMode(mode) { state.mode = mode; state.loop = null; if (mode === 'rehearse') state.subs = true; applyMode(); }
+function setMode(mode) { cancelCountdown(); state.mode = mode; state.loop = null; if (mode === 'rehearse') state.subs = true; applyMode(); }
 
 /** Jump to a cue with a short run-up so the reader can find their entry. */
 function gotoCue(cue) { if (cue) { state.loop = null; seek(cue.start - PRE_ROLL); } }
@@ -99,16 +100,18 @@ function toggleLoop() {
   seek(state.loop.from); play(true);
 }
 /** Group take: 3-2-1 on screen, then continuous playback from the start of the current scene. */
+let countdown = null;
+function cancelCountdown() { clearInterval(countdown); countdown = null; $('countdown').classList.remove('on'); }
 function groupTake() {
-  play(false); state.loop = null;
+  cancelCountdown(); play(false); state.loop = null;
   seek(sceneAt(state.t).scene.start);
   const box = $('countdown');
   let n = 3;
   box.textContent = n; box.classList.add('on');
-  const timer = setInterval(() => {
+  countdown = setInterval(() => {
     n -= 1;
     if (n > 0) { box.textContent = n; return; }
-    clearInterval(timer); box.classList.remove('on'); play(true);
+    cancelCountdown(); play(true);
   }, 1000);
 }
 
@@ -128,7 +131,8 @@ function buildChrome() {
   const focus = $('b-focus');
   focus.append(new Option('모든 역할', ''));
   Object.keys(ROLES).filter((k) => k !== 'all').forEach((k) => focus.append(new Option(roleLabel(k), k)));
-  focus.addEventListener('change', () => { state.focusRole = focus.value; render(state.t); });
+  // give the keyboard back to the film once a role is picked
+  focus.addEventListener('change', () => { state.focusRole = focus.value; focus.blur(); render(state.t); });
 
   $('b-play').addEventListener('click', () => play());
   $('b-subs').addEventListener('click', () => { state.subs = !state.subs; applyMode(); });
@@ -162,9 +166,10 @@ function onKey(e) {
     g: groupTake,
     ArrowLeft: () => { state.loop = null; seek(state.t - 5); },
     ArrowRight: () => { state.loop = null; seek(state.t + 5); },
-    ArrowDown: () => gotoCue(nextCueAfter(state.t + PRE_ROLL, CUES)),
-    ArrowUp: () => gotoCue(prevCue(state.t - 0.5, CUES)),
+    ArrowDown: () => gotoCue(cueStep(state.t, +1, CUES, PRE_ROLL)),
+    ArrowUp: () => gotoCue(cueStep(state.t, -1, CUES, PRE_ROLL)),
   };
+  if (key !== 'g') cancelCountdown();
   if (/^[1-9]$/.test(key)) { state.loop = null; seek(SCENES[Number(key) - 1].start); }
   else if (actions[key]) actions[key]();
   else return;

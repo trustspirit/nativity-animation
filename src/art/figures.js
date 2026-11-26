@@ -60,95 +60,134 @@ const HEADCLOTH = 'M8,-490 C-18,-494 -38,-476 -38,-450 C-38,-422 -34,-400 -44,-3
 const HAIR = 'M6,-486 C-20,-490 -36,-470 -34,-440 C-34,-420 -38,-398 -44,-380 L-10,-390 C-14,-420 -12,-450 -6,-466 C4,-472 18,-474 30,-472 C24,-481 16,-485 6,-486Z';
 const SHORT_HAIR = 'M6,-487 C-16,-490 -31,-473 -29,-448 L-27,-430 L-12,-436 C-13,-452 -8,-464 2,-469 C12,-473 24,-473 32,-471 C26,-481 17,-486 6,-487Z';
 const SHAWL = 'M8,-496 C-26,-500 -48,-476 -48,-444 C-48,-400 -60,-356 -70,-306 L-18,-322 C-10,-376 -14,-430 -10,-450 C-4,-466 10,-472 38,-470 C33,-485 22,-494 8,-496Z';
-const ARM = 'M-16,0 C-22,40 -22,84 -15,112 L-9,121 C-13,131 -11,148 0,150 C11,148 13,131 9,121 L15,112 C19,84 18,40 16,0Z';
-const LEG = 'M-14,0 C-14,60 -11,120 -9,176 L-15,190 L24,190 C26,181 17,176 9,174 C10,120 13,60 14,0Z';
+// Limbs are two pieces each, hinged at the elbow or knee. All are drawn hanging straight down from their pivot.
+const UPPER_ARM = 'M-17,-6 C-23,18 -21,48 -16,74 L15,74 C20,48 21,18 17,-6Z';
+// the forearm carries a wide bell sleeve, then the hand with a thumb
+const FOREARM = 'M-16,-6 C-20,18 -24,42 -27,60 L-9,56 L-8,64 C-13,73 -11,88 0,90 C7,90 11,85 12,79 L19,77 L14,70 L11,56 L25,52 C23,30 19,10 16,-6Z';
+const THIGH = 'M-16,-4 C-17,30 -15,64 -13,98 L13,98 C15,64 16,30 16,-4Z';
+const SHIN = 'M-13,-6 C-13,28 -11,58 -9,80 L-13,84 L-13,92 L30,92 C31,83 20,78 10,76 C11,50 13,24 13,-6Z';
+const UPPER_LEN = 72, FORE_LEN = 86, THIGH_LEN = 96;
 
 const KINDS = {
   joseph:   { hem: -8,  head: [HEADCLOTH, BEARD], cloak: true },
-  shepherd: { hem: -74, head: [HEADCLOTH, BEARD], cloak: true },
+  shepherd: { hem: -78, head: [HEADCLOTH, BEARD], cloak: true, bag: true },
   prophet:  { hem: -8,  head: [HAIR, BEARD, LONG_BEARD], cloak: true },
   elder:    { hem: -8,  head: [SHAWL, BEARD, LONG_BEARD], cloak: false },
-  nephite:  { hem: -96, head: [SHORT_HAIR, BEARD], cloak: true },
-  magus:    { hem: -8,  head: [HAIR, BEARD], cloak: true, rich: true },
-  youth:    { hem: -74, head: [SHORT_HAIR], cloak: false },
+  nephite:  { hem: -100, head: [SHORT_HAIR, BEARD], cloak: true },
+  magus:    { hem: -8,  head: [HAIR, BEARD], cloak: true, train: true },
+  youth:    { hem: -78, head: [SHORT_HAIR], cloak: false },
 };
 
 const CROWNS = [
   // spiked crown
-  (g) => { ink(g, 'M-24,-470 L-26,-512 L-12,-494 L-2,-520 L8,-494 L22,-518 L30,-492 L42,-508 L38,-468Z'); },
+  (g) => ink(g, 'M-24,-470 L-26,-512 L-12,-494 L-2,-520 L8,-494 L22,-518 L30,-492 L42,-508 L38,-468Z'),
   // round turban with a plume
   (g) => { ink(g, 'M-30,-462 C-40,-498 -14,-526 12,-524 C38,-522 52,-498 42,-464Z'); ink(g, 'M10,-520 C8,-548 20,-566 36,-570 C30,-552 28,-536 26,-518Z'); },
   // tall pointed cap
-  (g) => { ink(g, 'M-28,-464 C-22,-506 -4,-544 10,-560 C22,-540 36,-504 40,-466Z'); },
+  (g) => ink(g, 'M-28,-464 C-22,-506 -4,-544 10,-560 C22,-540 36,-504 40,-466Z'),
 ];
+
+/** Draw a man's head (neck, profile, hair or head-cloth) into `parent`. The neck sits at (2, -404). */
+export function drawHead(parent, kind, variant = 0) {
+  ink(parent, NECK); ink(parent, FACE);
+  KINDS[kind].head.forEach((d) => ink(parent, d));
+  if (kind === 'magus') CROWNS[variant % CROWNS.length](parent);
+  if (kind === 'nephite') { ink(parent, 'M-30,-462 L34,-470 L34,-460 L-30,-452Z'); ink(parent, 'M-30,-458 C-48,-454 -58,-440 -62,-420 C-50,-430 -40,-440 -28,-448Z'); }
+  if (kind === 'joseph' || kind === 'shepherd') ink(parent, 'M-40,-380 C-52,-366 -60,-346 -58,-326 C-48,-340 -36,-352 -22,-360Z');   // the tail of the head-cloth
+}
+
+/** Soft folds along a hem: relative curve segments that carry the path `width` to the right. */
+function scallops(width, count) {
+  const step = width / count;
+  let d = '';
+  for (let i = 0; i < count; i++) d += ` q${r1(step / 2)},${i % 2 ? 7 : 11} ${r1(step)},0`;
+  return d;
+}
 
 /**
  * A robed man with joints. kind: joseph | shepherd | prophet | elder | nephite | magus | youth.
- * Options: staff, gift (magus carries a casket), variant (0–2, picks the magus' headgear), feather (nephite).
- * update({ stride, armRaise, farArm, kneel, bow, nod }):
- *   stride  walk-cycle phase (any number; one unit = one full stride)
- *   armRaise degrees the near arm swings forward and up (0 = hanging); overrides the walking swing
- *   kneel   0 standing → 1 kneeling
- *   bow     degrees the upper body tips forward
+ * Options: staff, gift (magus carries a casket), variant (0–2, picks the magus' headgear).
+ * update({ stride, armRaise, elbow, farArm, kneel, bow, nod }):
+ *   stride   walk-cycle phase (any number; one unit = one full stride)
+ *   armRaise degrees the near upper arm swings forward and up (0 = hanging); overrides the walking swing
+ *   elbow    degrees the near forearm bends further forward
+ *   farArm   the same as armRaise, for the arm on the far side
+ *   kneel    0 standing → 1 kneeling
+ *   bow      degrees the upper body tips forward
  */
 export function robed(ctx, parent, opts = {}) {
   const { kind = 'shepherd', staff = false, gift = false, variant = 0 } = opts;
   const spec = KINDS[kind];
   const node = stand(parent, opts, { fill: INK });
-  const HIP = -198, SHOULDER = [4, -384];
+  const HIP = -190, SHOULDER = [4, -384], h = spec.hem;
 
-  const legs = el('g', {}, node);
-  const farLeg = el('g', {}, legs), nearLeg = el('g', {}, legs);
-  ink(farLeg, LEG); ink(nearLeg, LEG);
-  const lap = ink(node, 'M-66,2 L104,2 C110,-12 100,-34 78,-46 L24,-64 L-54,-64Z', { opacity: 0 });
+  const leg = () => { const hip = el('g', {}, node); ink(hip, THIGH); const knee = el('g', {}, hip); ink(knee, SHIN); return { hip, knee }; };
+  const farLeg = leg(), nearLeg = leg();
+  // kneeling: thighs forward to the knee, shins and feet folded back along the ground
+  const lap = ink(node, 'M-58,-66 C-84,-58 -104,-40 -110,-22 C-114,-8 -104,2 -90,2 L98,2 C112,0 116,-14 106,-26 C88,-46 60,-58 34,-66Z', { opacity: 0 });
 
   const body = el('g', {}, node);                       // sinks when kneeling
   const skirt = el('g', {}, body);                      // stays planted while the torso bows
   const upper = el('g', {}, body);                      // tips when bowing
-  const farArm = el('g', {}, upper); ink(farArm, ARM);
+  const arm = (host) => { const shoulder = el('g', {}, host); ink(shoulder, UPPER_ARM); const fore = el('g', {}, shoulder); ink(fore, FOREARM); return { shoulder, fore }; };
+  const farArm = arm(upper);
   if (spec.cloak) {
-    ink(skirt, `M-72,-262 C-82,-200 -88,-130 -90,${spec.hem + 26} L-40,${spec.hem + 26} C-40,-130 -38,-200 -32,-262Z`);
-    ink(upper, 'M-10,-414 C-44,-410 -62,-380 -68,-330 C-74,-280 -78,-230 -80,-190 L-34,-190 C-30,-240 -24,-290 -14,-330Z');
+    // the cloak hangs from the shoulders and kicks out behind at the hem
+    const back = spec.train ? -150 : -116;
+    ink(skirt, `M-72,-262 C-84,-200 -98,-120 ${back},${h + 12} q16,12 34,2 q14,9 30,-2 C-56,-130 -42,-200 -32,-262Z`);
+    ink(upper, 'M-10,-414 C-46,-410 -66,-380 -72,-330 C-78,-280 -82,-230 -84,-190 L-34,-190 C-30,-240 -24,-290 -14,-330Z');
   }
-  ink(skirt, `M-61,-236 C-62,-170 -64,-100 -66,${spec.hem} L54,${spec.hem} C52,-100 50,-170 49,-236Z`);
-  ink(upper, 'M-28,-400 C-52,-360 -58,-290 -60,-210 L-61,-176 L50,-176 C49,-240 44,-292 32,-345 C26,-385 12,-408 -6,-412Z');
-  ink(upper, 'M-62,-252 C-30,-240 20,-240 48,-250 L48,-232 C20,-222 -30,-222 -62,-234Z');   // sash
+  ink(skirt, `M-61,-236 C-62,-170 -66,-100 -72,${h}${scallops(132, 6)} C55,-100 51,-170 49,-236Z`);
+  if (h > -40) ink(skirt, `M26,${h + 6} q20,-14 40,-2 l2,8 l-42,2Z`);                      // a sandalled toe under a long hem
+  ink(upper, 'M-28,-400 C-54,-362 -60,-290 -61,-210 L-62,-176 L50,-176 C50,-240 46,-292 34,-345 C28,-386 12,-408 -6,-412Z');
+  ink(upper, 'M-63,-252 C-30,-240 20,-240 49,-250 L49,-230 C20,-220 -30,-220 -63,-232Z');   // sash
+  ink(upper, 'M36,-238 C50,-220 50,-190 44,-166 L32,-172 C38,-196 36,-216 26,-234Z');       // its knotted end
+  if (spec.bag) ink(upper, 'M-62,-236 C-84,-232 -92,-206 -84,-186 C-76,-170 -58,-170 -52,-186Z');   // a shepherd's scrip
 
   const head = el('g', {}, upper);
-  ink(head, NECK); ink(head, FACE);
-  spec.head.forEach((d) => ink(head, d));
-  if (kind === 'magus') CROWNS[variant % CROWNS.length](head);
-  if (kind === 'nephite') { ink(head, 'M-30,-462 L34,-470 L34,-460 L-30,-452Z'); ink(head, 'M-30,-458 C-48,-454 -58,-440 -62,-420 C-50,-430 -40,-440 -28,-448Z'); }
+  drawHead(head, kind, variant);
 
   let staffNode = null;
   if (staff) {
     staffNode = el('g', {}, upper);
-    el('path', { d: 'M96,-524 C94,-360 98,-180 102,0', fill: 'none', stroke: INK, 'stroke-width': 10, 'stroke-linecap': 'round' }, staffNode);
-    if (kind === 'shepherd') el('path', { d: 'M96,-522 C92,-560 62,-566 56,-540 C54,-528 62,-520 70,-524', fill: 'none', stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round' }, staffNode);
+    el('path', { d: 'M118,-528 C116,-360 120,-180 124,0', fill: 'none', stroke: INK, 'stroke-width': 10, 'stroke-linecap': 'round' }, staffNode);
+    if (kind === 'shepherd') el('path', { d: 'M118,-526 C114,-566 82,-572 76,-544 C74,-532 82,-524 90,-528', fill: 'none', stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round' }, staffNode);
   }
-  const nearArm = el('g', {}, upper); ink(nearArm, ARM);
+  const nearArm = arm(upper);
   if (gift) {
-    const box = el('g', { transform: 'translate(8 150)' }, nearArm);
-    ink(box, 'M-26,-22 L26,-22 L30,22 L-30,22Z'); ink(box, 'M-28,-22 C-28,-48 28,-48 28,-22Z');
+    const box = el('g', { transform: 'translate(4 100)' }, nearArm.fore);
+    ink(box, 'M-28,-20 L28,-20 L32,24 L-32,24Z'); ink(box, 'M-30,-20 C-30,-48 30,-48 30,-20Z'); ink(box, 'M-6,-46 h12 v-10 h-12Z');
   }
 
-  const restArm = staff ? 36 : (gift ? 62 : 6);
+  const rest = staff ? [30, 42] : (gift ? [38, 54] : [4, 12]);
+  const setArm = (a, x, y, raise, bend) => { tf(a.shoulder, `translate(${x} ${y}) rotate(${r1(-raise)})`); tf(a.fore, `translate(0 ${UPPER_LEN}) rotate(${r1(-bend)})`); };
   return {
     node,
-    update({ stride = 0, armRaise = null, farArm: farRaise = null, kneel = 0, bow = 0, nod = 0 } = {}) {
-      const swing = Math.sin(stride * Math.PI * 2), k = Math.max(0, Math.min(1, kneel));
-      const bob = -4 * Math.abs(swing) * (1 - k);
-      tf(nearLeg, `translate(7 ${HIP + 150 * k}) rotate(${r1(22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
-      tf(farLeg, `translate(-7 ${HIP + 150 * k}) rotate(${r1(-22 * swing * (1 - k))}) scale(1 ${r2(1 - 0.8 * k)})`);
-      op(lap, k > 0.5 ? 1 : 0);
-      tf(body, `translate(0 ${r1(150 * k + bob)})`);
-      tf(upper, `rotate(${r1(bow)} 0 ${HIP})`);
+    /** Where the near hand is for a given pose, in the figure's own (unflipped, unbowed) coordinates. */
+    hand(raise = rest[0], bend = rest[1]) {
+      const a = raise * Math.PI / 180, b = (raise + bend) * Math.PI / 180;
+      return [SHOULDER[0] + UPPER_LEN * Math.sin(a) + FORE_LEN * Math.sin(b), SHOULDER[1] + UPPER_LEN * Math.cos(a) + FORE_LEN * Math.cos(b)];
+    },
+    update({ stride = 0, armRaise = null, elbow = null, farArm: farRaise = null, kneel = 0, bow = 0, nod = 0 } = {}) {
+      // stride 0 means standing still: legs straight, arms at rest
+      const phase = stride * Math.PI * 2, swing = Math.sin(phase), lift = stride === 0 ? 0 : Math.cos(phase), k = Math.max(0, Math.min(1, kneel));
+      const bob = -4 * Math.abs(swing) * (1 - k), down = 150 * k, fold = k > 0.5;
+      // a leg bends at the knee while it swings forward, and straightens to take the weight
+      tf(nearLeg.hip, `translate(7 ${HIP + down}) rotate(${r1(-24 * swing * (1 - k))})`);
+      tf(nearLeg.knee, `translate(0 ${THIGH_LEN}) rotate(${r1(34 * Math.max(0, lift) * (1 - k))})`);
+      tf(farLeg.hip, `translate(-7 ${HIP + down}) rotate(${r1(24 * swing * (1 - k))})`);
+      tf(farLeg.knee, `translate(0 ${THIGH_LEN}) rotate(${r1(34 * Math.max(0, -lift) * (1 - k))})`);
+      op(nearLeg.hip, fold ? 0 : 1); op(farLeg.hip, fold ? 0 : 1); op(lap, fold ? 1 : 0);
+      tf(body, `translate(0 ${r1(down + bob)})`);
+      tf(upper, `rotate(${r1(bow)} 0 -198)`);
       tf(head, `rotate(${r1(nod)} 2 -404)`);
-      const near = armRaise ?? (staff || gift ? restArm : restArm - 16 * swing);
-      const far = farRaise ?? (gift ? 54 : -8 + 16 * swing);
-      tf(nearArm, `translate(${SHOULDER[0]} ${SHOULDER[1]}) rotate(${r1(-near)})`);
-      tf(farArm, `translate(${SHOULDER[0] - 8} ${SHOULDER[1] + 4}) rotate(${r1(-far)})`);
-      if (staffNode) tf(staffNode, `rotate(${r1(-bow + 3 * swing)} 100 0)`);
+      const walking = armRaise === null && !staff && !gift;
+      const near = armRaise ?? (walking ? rest[0] - 18 * swing : rest[0]);
+      const nearBend = elbow ?? (armRaise === null ? (walking ? rest[1] + 12 * Math.max(0, -swing) : rest[1]) : 22);
+      const far = farRaise ?? (gift ? 30 : 2 + 18 * swing);
+      setArm(nearArm, SHOULDER[0], SHOULDER[1], near, nearBend);
+      setArm(farArm, SHOULDER[0] - 8, SHOULDER[1] + 4, far, farRaise === null ? (gift ? 60 : 12 + 12 * Math.max(0, swing)) : 22);
+      if (staffNode) tf(staffNode, `rotate(${r1(-bow + 3 * swing)} 122 0)`);
     },
   };
 }

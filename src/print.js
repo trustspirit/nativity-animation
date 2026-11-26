@@ -12,7 +12,7 @@ export function groupByReader(cues, roles) {
   const groups = new Map();
   for (const cue of cues) {
     if (cue.role === 'all') continue;
-    const role = roles[cue.role], key = role.reader || role.label;
+    const role = roles[cue.role], key = (role.reader ?? '').trim() || role.label;
     if (!groups.has(key)) groups.set(key, { reader: key, roles: [], cues: [] });
     const group = groups.get(key);
     if (!group.roles.includes(role.label)) group.roles.push(role.label);

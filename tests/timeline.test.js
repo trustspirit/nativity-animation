@@ -44,3 +44,28 @@ test('scenes that are not contiguous are reported', () => assert.match(errs(d =>
 test('a scripture cue without a verified flag is reported', () => assert.match(errs(d => { delete d.CUES[2].verified; }).join('|'), /cue 3.*verified/));
 test('a lord cue without a source is reported', () => assert.match(errs(d => { delete d.CUES[2].source; delete d.CUES[2].verified; }).join('|'), /cue 3.*source/));
 test('a script over the syllable budget is reported', () => assert.match(errs(d => { d.CUES[0].text = '가'.repeat(12) + '\n' + '가'.repeat(12); d.syllableBudget = 20; }).join('|'), /budget/));
+
+// ---- findings from the final review ----
+import { cueStep } from '../src/timeline.js';
+
+test('stepping back from a cue we just jumped to lands on the cue before it, not two back', () => {
+  const c = good().CUES;                       // cues start at 1, 5, 11
+  const parked = c[1].start - 2;               // where a jump to cue 2 leaves the playhead
+  assert.equal(cueStep(parked, -1, c, 2).n, 1);
+  assert.equal(cueStep(parked, +1, c, 2).n, 3);
+});
+test('stepping from inside a cue goes to its neighbours', () => {
+  const c = good().CUES;
+  assert.equal(cueStep(6, +1, c, 2).n, 3);
+  assert.equal(cueStep(6, -1, c, 2).n, 1);
+});
+test('stepping past either end stays on the first or last cue', () => {
+  const c = good().CUES;
+  assert.equal(cueStep(0, -1, c, 2).n, 1);
+  assert.equal(cueStep(19, +1, c, 2).n, 3);
+});
+test('a quotation with no words is reported', () => assert.match(errs(d => { d.CUES[2].text = ''; }).join('|'), /cue 3.*empty/));
+test('words of the Lord interrupted by another speaker are reported', () => {
+  const found = errs(d => { d.CUES[0].role = 'lord'; d.CUES[0].source = 's'; d.CUES[0].verified = true; });   // lord, narrator, lord
+  assert.match(found.join('|'), /Lord.*interrupted/);
+});

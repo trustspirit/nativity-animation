@@ -31,3 +31,8 @@ test('lines read by everyone appear in every entry, and "everyone" is not an ent
 test('a role with no lines produces no entry', () => {
   assert.ok(!groupByReader(cues, roles).some((g) => g.reader === '가브리엘'));
 });
+
+test('reader names are matched without regard to stray spaces', () => {
+  const spaced = { ...roles, isaiah: { label: '이사야', reader: ' 김 ' } };
+  assert.deepEqual(groupByReader(cues, spaced).map((g) => g.reader), ['김', '사무엘']);
+});

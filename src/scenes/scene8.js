@@ -44,7 +44,7 @@ export function build(root, ctx) {
     else { plants.shrub(ctx, roadL, { x, base: GROUND + 6, size: 0.9 + rand() * 0.4, seed: 120 + i }); el('path', { d: `M${x + 80},${GROUND + 8} q24,-40 64,-26 q34,-16 52,26Z`, fill: '#08050d' }, roadL); }
   }
   plants.grass(ctx, roadL, { x0: -60, x1: length, y: GROUND + 8, seed: 19, tall: 0.5 });
-  const caravan = [0, 1, 2].map((v) => animals.camel(ctx, journey, { x: 1040 - v * 330, y: GROUND, scale: 0.5, variant: v }));
+  const caravan = [0, 1, 2].map((v) => animals.camel(ctx, journey, { x: 1080 - v * 400, y: GROUND, scale: 0.6, variant: v }));
 
   // ---- second half: the house ----
   const arrival = layer(root);
@@ -78,7 +78,7 @@ export function build(root, ctx) {
       const road = SPEED * t;
       tf(farL, `translate(${r1(-road * 0.1)} 0)`); tf(midL, `translate(${r1(-road * 0.3)} 0)`); tf(roadL, `translate(${r1(-road)} 0)`);
       swaying.forEach((p) => p.update(t));
-      caravan.forEach((c, i) => { place(c, 1040 - i * 330, GROUND + 1.5 * Math.sin((t * 0.5 + i * 0.3) * Math.PI * 4), 0.5); c.update({ stride: t * 0.5 + i * 0.3 }); });
+      caravan.forEach((c, i) => { place(c, 1080 - i * 400, GROUND + 1.5 * Math.sin((t * 0.5 + i * 0.3) * Math.PI * 4), 0.6); c.update({ stride: t * 0.5 + i * 0.3 }); });
       return;
     }
     home.update(t); doorLight.update(t); beam.update(t); palm.update(t);

@@ -44,13 +44,13 @@ export function build(root, ctx) {
     const jx = lerp(180, 440, enter), mx = lerp(340, 600, enter), sx = lerp(1300, 910, comeForward);
     place(joseph, jx, FLOOR - 14, 0.66); joseph.update({ stride: enter < 1 ? t * 0.7 : 0, nod: 4 });
     place(mary, mx, FLOOR - 14, 0.7); mary.update({ nod: lerp(4, 10, given) + wave(t, 6), reach: lerp(8, 30, given) * (1 - given * 0.6) });
-    const raise = lerp(lerp(34, 86, given), 118, praise);
+    const raise = lerp(lerp(30, 62, given), 96, praise);
     place(simeon, sx, FLOOR - 14, 0.7, true);
-    simeon.update({ stride: comeForward < 1 ? t * 0.55 : 0, bow: lerp(12, 4, praise), nod: lerp(6, -14, praise) + 4 * fulfilled, armRaise: raise + 2 * wave(t, 5), farArm: raise - 8 });
+    simeon.update({ stride: comeForward < 1 ? t * 0.55 : 0, bow: lerp(12, 4, praise), nod: lerp(6, -14, praise) + 4 * fulfilled, armRaise: raise + 2 * wave(t, 5), elbow: 22, farArm: raise - 8 });
     // the Child travels from Mary's arms to Simeon's raised hands
-    const a = raise * Math.PI / 180;
+    const [hx, hy] = simeon.hand(raise, 22);
     const fromX = mx + mary.hands[0] * 0.7 + 6, fromY = FLOOR - 14 + mary.hands[1] * 0.7 - 14;
-    const toX = sx - (4 + 132 * Math.sin(a)) * 0.7, toY = FLOOR - 14 + (-384 + 132 * Math.cos(a)) * 0.7 - 26;
+    const toX = sx - hx * 0.7 + 10, toY = FLOOR - 14 + hy * 0.7 - 30;
     place(child, lerp(fromX, toX, given), lerp(fromY, toY, given), 0.56, given > 0.5);
     child.update({ breath: wave(t, 3.4), glow: lerp(0.8, 1.5, praise) });
     blessing.update(t, praise * 0.9); fan.update(t, praise);

@@ -2,10 +2,19 @@
 import { SCENES, CUES } from '../script.js';
 import { el, r1, r2, tf } from '../svg.js';
 
-/** Start/end of each subtitle in a scene, in seconds from the scene's start. Beats hang off these. */
+/**
+ * Start/end of each subtitle in a scene, in seconds from the scene's start. Beats hang off these
+ * by position ("the fourth subtitle of this scene"). The list is padded with its last entry so that
+ * a scene never fails to draw if a row is removed from the script; `count` is the real number, and
+ * tests/scenes.test.js fails when it changes so the choreography gets checked.
+ */
 export function cueTimes(sceneId) {
   const scene = SCENES[sceneId - 1];
-  return CUES.filter((c) => c.start >= scene.start && c.start < scene.end).map((c) => ({ start: c.start - scene.start, end: c.end - scene.start }));
+  const times = CUES.filter((c) => c.start >= scene.start && c.start < scene.end).map((c) => ({ start: c.start - scene.start, end: c.end - scene.start }));
+  const count = times.length, last = times[count - 1] ?? { start: 0, end: 0 };
+  while (times.length < 48) times.push(last);
+  times.count = count;
+  return times;
 }
 
 export const layer = (parent, attrs = {}) => el('g', attrs, parent);
