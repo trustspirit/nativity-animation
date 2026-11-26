@@ -36,22 +36,28 @@ export function build(root, ctx) {
   const child = figures.child(ctx, root, { x: 0, y: 0, scale: 0.56 });
   const dust = light.motes(ctx, root, { seed: 21, count: 140, box: [200, 100, 1500, 700], rise: 120, colour: '#fff6d6', size: 2.6 });
 
-  const meet = cues[1].start, take = cues[3].start;
+  // The Child is never loose: he rests on Mary's hands until Simeon's hands are under him, then on Simeon's.
+  const meet = cues[1].start, take = cues[3].start, handover = take - 2.5;
+  const BASE = FLOOR - 14, MARY = 0.7, SIMEON = 0.7;
   return (t) => {
     const enter = smooth(seg(t, 0.5, meet - 1)), comeForward = smooth(seg(t, meet - 2, meet + 6));
-    const given = smooth(seg(t, take - 4.5, take - 0.8));
+    const offering = smooth(seg(t, handover - 2.4, handover - 0.2)) * (1 - smooth(seg(t, handover + 0.4, handover + 2.4)));
+    const receiving = smooth(seg(t, handover - 2.4, handover - 0.2)), held = smooth(seg(t, handover - 0.35, handover + 0.35));
     const praise = smooth(seg(t, cues[4].start - 1, cues[4].start + 2)), fulfilled = smooth(seg(t, cues[5].start, cues[6].end));
-    const jx = lerp(180, 440, enter), mx = lerp(340, 600, enter), sx = lerp(1300, 910, comeForward);
-    place(joseph, jx, FLOOR - 14, 0.66); joseph.update({ stride: enter < 1 ? t * 0.7 : 0, nod: 4 });
-    place(mary, mx, FLOOR - 14, 0.7); mary.update({ nod: lerp(4, 10, given) + wave(t, 6), reach: lerp(8, 30, given) * (1 - given * 0.6) });
-    const raise = lerp(lerp(30, 62, given), 96, praise);
-    place(simeon, sx, FLOOR - 14, 0.7, true);
-    simeon.update({ stride: comeForward < 1 ? t * 0.55 : 0, bow: lerp(12, 4, praise), nod: lerp(6, -14, praise) + 4 * fulfilled, armRaise: raise + 2 * wave(t, 5), elbow: 22, farArm: raise - 8 });
-    // the Child travels from Mary's arms to Simeon's raised hands
-    const [hx, hy] = simeon.hand(raise, 22);
-    const fromX = mx + mary.hands[0] * 0.7 + 6, fromY = FLOOR - 14 + mary.hands[1] * 0.7 - 14;
-    const toX = sx - hx * 0.7 + 10, toY = FLOOR - 14 + hy * 0.7 - 30;
-    place(child, lerp(fromX, toX, given), lerp(fromY, toY, given), 0.56, given > 0.5);
+    const jx = lerp(180, 440, enter), mx = lerp(340, 600, enter), sx = lerp(1300, 784, comeForward);
+
+    place(joseph, jx, BASE, 0.66); joseph.update({ stride: enter < 1 ? t * 0.7 : 0, nod: 4 });
+    const reach = 8 + 22 * offering;
+    place(mary, mx, BASE, MARY); mary.update({ nod: 4 + 6 * offering + 5 * praise + wave(t, 6), reach });
+
+    const raise = lerp(lerp(26, 56, receiving), 96, praise), bend = 22;
+    place(simeon, sx, BASE, SIMEON, true);
+    simeon.update({ stride: comeForward < 1 ? t * 0.55 : 0, bow: lerp(lerp(12, 16, receiving), 4, praise), nod: lerp(8, -14, praise) + 4 * fulfilled, armRaise: raise + 1.5 * wave(t, 5), elbow: bend, farArm: raise - 8 });
+
+    const [ax, ay] = mary.handAt(reach), [bx, by] = simeon.hand(raise, bend);
+    const fromX = mx + ax * MARY + 2, fromY = BASE + ay * MARY - 16;
+    const toX = sx - bx * SIMEON + 8, toY = BASE + by * SIMEON - 20;
+    place(child, lerp(fromX, toX, held), lerp(fromY, toY, held), 0.56, held > 0.5);
     child.update({ breath: wave(t, 3.4), glow: lerp(0.8, 1.5, praise) });
     blessing.update(t, praise * 0.9); fan.update(t, praise);
     shafts.forEach((s) => s.update(t)); dust.update(t);

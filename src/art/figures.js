@@ -43,6 +43,11 @@ export function mary(ctx, parent, opts = {}) {
     node,
     /** Where the hands are, in the figure's own coordinates (for placing the Child). */
     hands: [100, -208 + lift],
+    /** The same, with the arm lifted by `reach` degrees. */
+    handAt(reach = 0) {
+      const a = reach * Math.PI / 180, x = 100 - 8, y = -208 + 262;
+      return [8 + x * Math.cos(a) + y * Math.sin(a), -262 + lift - x * Math.sin(a) + y * Math.cos(a)];
+    },
     update({ nod = 0, reach = 0 } = {}) {
       tf(head, `rotate(${r1(nod)} 6 -300)`);
       tf(arm, `rotate(${r1(-reach)} 8 -262)`);
