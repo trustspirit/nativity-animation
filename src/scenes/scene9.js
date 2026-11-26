@@ -1,12 +1,29 @@
-// Placeholder for scene 9; replaced by the real scene.
-import { SCENES } from '../script.js';
-const HUES = [[ '#06202a', '#1f6a6a' ], [ '#2a2050', '#b89ad8' ], [ '#3a1f74', '#f08a4a' ], [ '#120c42', '#e0705a' ], [ '#0a1238', '#ffc070' ], [ '#5a3a10', '#ffd98a' ], [ '#40305a', '#ffe6b8' ], [ '#061430', '#2a4a9a' ], [ '#3a2810', '#fff2c0' ]];
+// Scene 9 — the Light of the world. Back at the manger with those who came; the light from it
+// grows until it fills the frame, and the closing words stand in it.
+import { el, op, tf, r1 } from '../svg.js';
+import { seg, smooth, lerp } from '../easing.js';
+import { CLOSING } from '../script.js';
+import { cueTimes, card } from './common.js';
+import { mangerTableau } from './tableau.js';
+
 export function build(root, ctx) {
-  const [top, bottom] = HUES[9 - 1];
-  ctx.el('rect', { width: 1600, height: 900, fill: ctx.gradient('linear', { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, top], [0.8, bottom]]) }, root);
-  ctx.el('rect', { y: 720, width: 1600, height: 180, fill: '#08050d' }, root);
-  const label = ctx.el('text', { x: 800, y: 420, 'text-anchor': 'middle', 'font-size': 64, fill: '#fff6dc', 'font-family': 'Nanum Myeongjo, serif', 'font-weight': 800 }, root);
-  label.textContent = SCENES[9 - 1].title;
-  const dot = ctx.el('circle', { cy: 520, r: 14, fill: '#fff6dc' }, root);
-  return (localT, duration) => { dot.setAttribute('cx', (200 + 1200 * localT / duration).toFixed(1)); };
+  const cues = cueTimes(9);
+  const tableau = mangerTableau(ctx, root, { visitors: true });
+  const flood = el('circle', { cx: 815, cy: 628, r: 100, opacity: 0,
+    fill: ctx.gradient('radial', {}, [[0, '#ffffff', 1], [0.45, '#fff6d6', 1], [0.8, '#ffe2a0', 0.9], [1, '#ffcf7a', 0]]) }, root);
+  const wash = el('rect', { x: -100, y: -100, width: 1800, height: 1100, fill: '#fff6d6', opacity: 0 }, root);
+  const title = card(root, { y: 430, size: 96, text: CLOSING.title, fill: '#3a2408' });
+  const source = card(root, { y: 500, size: 30, text: CLOSING.source, fill: '#8a5a1a', weight: 700, spacing: '0.3em' });
+  const credit = card(root, { y: 610, size: 30, text: CLOSING.credit, fill: '#5a3a10', weight: 700, spacing: '0.2em' });
+
+  const swell = cues[2].end + 0.5;
+  return (t, duration) => {
+    const grow = smooth(seg(t, swell - 4, swell + 3.5));
+    tableau(t, { zoom: lerp(1.1, 1, smooth(seg(t, 0, swell))), glow: 1 + 0.6 * grow });
+    op(flood, grow > 0 ? 1 : 0); tf(flood, `translate(815 628) scale(${r1(1 + 22 * grow * grow)}) translate(-815 -628)`);
+    op(wash, smooth(seg(t, swell + 0.5, swell + 3.5)));
+    const words = smooth(seg(t, swell + 2.6, swell + 4.6)) * (1 - smooth(seg(t, duration - 3.2, duration - 1.6)));
+    op(title, words); op(source, words); op(credit, CLOSING.credit ? words : 0);
+    tf(title, `translate(0 ${r1(12 * (1 - words))})`);
+  };
 }
