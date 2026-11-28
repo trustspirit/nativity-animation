@@ -5,6 +5,11 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "export": "node tools/export.mjs",
+    "script": "node tools/script-txt.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }

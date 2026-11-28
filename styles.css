@@ -1,0 +1,146 @@
+@font-face { font-family: 'Gowun Dodum'; font-weight: 400; src: url('fonts/GowunDodum-Regular.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Gowun Batang'; font-weight: 700; src: url('fonts/GowunBatang-Bold.ttf') format('truetype'); font-display: block; }
+
+:root { --ink: #08050d; --paper: #fff6dc; --gold: #e9c26b; --ui: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #030208; color: var(--paper); overflow: hidden; }
+body { display: grid; place-items: center; font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif; }
+
+#stage { position: relative; width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; background: #030208; container-type: size; }
+/* the picture itself; in landscape it fills the stage, in portrait it sits at the top of it */
+#screen { position: absolute; inset: 0; overflow: hidden; }
+#film, #vignette, #paper, #grain, #fade { position: absolute; inset: 0; width: 100%; height: 100%; }
+#film { display: block; }
+#vignette { pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(40, 26, 12, .32) 100%); }
+/* paper fibre and grain, rasterised once from SVG noise, laid over the whole picture */
+#paper { pointer-events: none; mix-blend-mode: multiply; opacity: .55; background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 -1.1 0.62'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.06' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.82 0 0 0 0 0.78 0 0 0 0 0.7 0 0 0 -0.9 0.45'/%3E%3C/filter%3E%3Crect width='1600' height='900' filter='url(%23f)'/%3E%3Crect width='1600' height='900' filter='url(%23g)'/%3E%3C/svg%3E"); }
+#grain { pointer-events: none; opacity: .25; mix-blend-mode: overlay; background-size: 256px 256px; }
+#fade { pointer-events: none; background: #030208; opacity: 0; }
+
+/* subtitles: sit on the black ground band at the bottom of every scene */
+#subs { position: absolute; left: 4%; right: 4%; bottom: 11.5%; text-align: center; pointer-events: none; }
+#sub-line { font-size: 2.5cqw; font-weight: 400; line-height: 1.42; white-space: pre-line; color: var(--paper);
+  text-shadow: 0 0 .28cqw #1c1712, 0 0 .28cqw #1c1712, 0 0 .5cqw #1c1712, 0 .12cqw .9cqw rgba(20, 14, 8, .9); }
+#sub-role { display: none; font-size: 1.12cqw; letter-spacing: .3em; padding-bottom: .35em; margin-bottom: .5em; border-bottom: 1px solid currentColor; }
+body.rehearse #sub-role:not(:empty) { display: inline-block; }
+body.no-subs #subs { visibility: hidden; }
+#subs.dim #sub-line { opacity: .38; }
+
+/* rehearsal panel */
+#rehearsal { display: none; position: absolute; top: 3%; left: 2.4%; width: max(34%, 300px); max-width: 92%; padding: clamp(8px, 1.1cqw, 18px) clamp(10px, 1.3cqw, 22px); font-family: var(--ui);
+  background: rgba(6, 5, 16, .78); border: 1px solid rgba(233, 194, 107, .45); }
+body.rehearse #rehearsal { display: block; }
+#re-now { display: flex; gap: .8em; align-items: baseline; font-size: clamp(13px, 1.25cqw, 22px); }
+#re-num { color: var(--gold); font-variant-numeric: tabular-nums; }
+#re-role { font-weight: 600; }
+#re-warn { display: none; margin-left: auto; font-size: clamp(11px, .95cqw, 16px); color: #ffb4a0; }
+#rehearsal.unverified #re-warn { display: inline; }
+#re-bar { height: clamp(4px, .45cqw, 8px); margin: clamp(6px, .8cqw, 12px) 0; background: rgba(255, 246, 220, .16); }
+#re-bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+#re-next { font-size: clamp(12px, 1.05cqw, 18px); line-height: 1.5; color: rgba(255, 246, 220, .72); min-height: 3em; white-space: pre-line; }
+#re-next b { color: var(--gold); font-weight: 600; }
+#re-help { margin-top: clamp(6px, .7cqw, 10px); font-size: clamp(10px, .82cqw, 14px); color: rgba(255, 246, 220, .45); }
+#re-keys { display: flex; gap: 6px; margin-top: clamp(6px, .8cqw, 12px); }
+#re-keys button { flex: 1; font: inherit; font-size: clamp(12px, 1cqw, 16px); color: var(--paper); background: rgba(8, 8, 24, .6); border: 1px solid rgba(233, 194, 107, .55); padding: 7px 4px; cursor: pointer; }
+#re-keys button:hover, #re-keys button.on { background: rgba(233, 194, 107, .28); }
+#countdown { display: none; position: absolute; inset: 0; place-items: center; font-size: 22vmin; font-weight: 800; color: var(--paper); background: rgba(3, 2, 8, .55); }
+#countdown.on { display: grid; }
+
+/* controls */
+#controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 1.2% .8%; font-family: var(--ui); font-size: 13px;
+  background: linear-gradient(transparent, rgba(3, 2, 8, .9) 55%); opacity: 0; transition: opacity .25s; }
+body.ui #controls, body.rehearse #controls { opacity: 1; }
+#progress { position: relative; height: 14px; cursor: pointer; }
+#progress::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: rgba(255, 246, 220, .22); }
+#progress > i { position: absolute; left: 0; top: 5px; height: 4px; width: 0; background: var(--gold); }
+#marks span { position: absolute; top: 2px; width: 1px; height: 10px; background: rgba(255, 246, 220, .55); }
+#buttons { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+#scenes { display: flex; gap: 0; }
+#buttons .spacer { flex: 1; }
+#controls button, #controls select { font: inherit; color: var(--paper); background: rgba(8, 8, 24, .6); border: 1px solid rgba(233, 194, 107, .55); padding: 6px 11px; cursor: pointer; }
+#controls button:hover, #controls button.on { background: rgba(233, 194, 107, .28); }
+#scenes button { padding: 6px 9px; min-width: 30px; }
+#b-focus { display: none; }
+body.rehearse #b-focus { display: inline-block; }
+#time { font-variant-numeric: tabular-nums; min-width: 96px; }
+
+/* export: nothing but the film (and subtitles when asked for) */
+body.export { cursor: none; }
+body.export #controls, body.export #rehearsal, body.export #countdown { display: none !important; }
+body.export #stage { width: 100vw; height: 100vh; }
+body.export #screen { position: absolute; inset: 0; }
+
+/* print view */
+#print { display: none; }
+body.print { overflow: auto; background: #fff; color: #111; display: block; }
+body.print #stage { display: none; }
+body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
+#print h1 { font-family: 'Gowun Batang', serif; font-size: 26px; margin: 0 0 4px; }
+#print h2 { font-family: 'Gowun Batang', serif; font-size: 19px; margin: 34px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #111; }
+#print .meta { color: #666; font-size: 13px; }
+#print .cue { display: grid; grid-template-columns: 40px 44px minmax(70px, 118px) 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ddd; font-size: 15px; break-inside: avoid; }
+#print .cue .n, #print .cue .t { color: #777; font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 2px; }
+#print .cue .r { font-weight: 600; }
+#print .cue .x { white-space: pre-line; font-family: 'Gowun Dodum', sans-serif; font-size: 17px; }
+#print .cue .s { display: block; font-family: var(--ui); font-size: 12px; color: #777; }
+#print .cue .s.warn { color: #b3261e; }
+#print .cue.other { color: #aaa; }
+#print .cue.other .x { font-size: 14px; }
+#print section.reader { break-before: page; }
+#print .toolbar { position: sticky; top: 0; background: #fff; padding: 10px 0; display: flex; gap: 8px; border-bottom: 1px solid #ddd; }
+#print .toolbar button { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
+@media print { #print .toolbar { display: none; } body.print #print { padding: 0; max-width: none; } }
+
+/* in rehearsal the control bar stays up, so lift the subtitle clear of it */
+body.rehearse #subs { bottom: 14%; }
+body.ui:not(.rehearse) #subs { bottom: 14%; }
+
+/* ---------- small landscape screens (a phone on its side) ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+  #controls { font-size: 12px; padding: 0 1% .6%; }
+  #buttons { flex-wrap: nowrap; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+  #buttons > * { flex: none; }
+  #buttons .spacer { flex: 1; }
+  #b-focus { max-width: 108px; }
+  /* the control bar is about 56px tall here: keep the subtitle clear of it */
+  body.rehearse #subs, body.ui:not(.rehearse) #subs { bottom: 62px; }
+  #controls button, #controls select { padding: 5px 8px; }
+  #scenes button { padding: 5px 6px; min-width: 24px; }
+  #time { min-width: 80px; }
+  #sub-line { font-size: max(2.7cqw, 15px); }
+  #re-help { display: none; }
+  #rehearsal { top: 2%; left: 1.5%; }
+}
+
+/* ---------- portrait (a phone held upright): picture on top, words and buttons below ---------- */
+@media (orientation: portrait) {
+  body:not(.export):not(.print) { display: block; }
+  body:not(.export) #stage { width: 100vw; height: 100dvh; aspect-ratio: auto; display: flex; flex-direction: column; background: #07050f; }
+  body:not(.export) #screen { position: relative; inset: auto; flex: none; width: 100%; aspect-ratio: 16 / 9; }
+
+  body:not(.export) #subs { position: static; order: 1; padding: 16px 16px 8px; min-height: 6.4em; }
+  body:not(.export) #sub-line { font-size: clamp(18px, 5.4vw, 32px); text-shadow: none; }
+  body:not(.export) #sub-role { font-size: clamp(11px, 3vw, 15px); }
+  body.rehearse #subs, body.ui:not(.rehearse) #subs { bottom: auto; }
+
+  body:not(.export) #rehearsal { position: static; order: 2; width: auto; max-width: none; margin: 4px 12px 0; padding: 12px 14px; }
+  #re-now { font-size: 15px; } #re-warn { font-size: 12px; } #re-next { font-size: 14px; } #re-bar { height: 6px; margin: 9px 0; }
+  #re-keys button { font-size: 14px; padding: 11px 4px; }
+  #re-help { display: none; }
+
+  body:not(.export) #controls { position: static; order: 3; margin-top: auto; opacity: 1; background: none; font-size: 14px;
+    padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
+  #progress { height: 22px; } #progress::before, #progress > i { top: 9px; } #marks span { top: 6px; }
+  #buttons { gap: 6px; }
+  #controls button, #controls select { padding: 10px 12px; min-height: 42px; }
+  #scenes { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(9, 1fr); }
+  #scenes button { min-width: 0; padding: 10px 0; }
+  #buttons .spacer { display: none; }
+  #time { min-width: 0; flex: 1; }
+  #b-focus { flex-basis: 100%; }
+
+  #print .cue { grid-template-columns: 34px 40px 1fr; }
+  #print .cue .x { grid-column: 1 / -1; }
+  body.print #print { padding: 20px 14px 60px; }
+}

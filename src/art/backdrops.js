@@ -1,6 +1,9 @@
 // Skies, land and sea. Each fills the whole 1600x900 frame or a band of it.
 import { el, shade, rng, r1, W, H, C } from '../svg.js';
 
+/** Backdrops reach this far past every edge, so the camera can pan and zoom out a little. */
+const PAD = 420;
+
 const SKIES = {
   night: [[0, C.night1], [0.7, C.night2], [1, C.teal]],
   day: [[0, '#8fbac6'], [0.65, '#cfe0d6'], [1, '#efe6cc']],
@@ -13,8 +16,8 @@ const SKIES = {
 /** Sky gradient; night skies get stars. */
 export function sky(svg, fx, kind = 'night', { seed = 1, stars: count = 90 } = {}) {
   const g = el('g', {}, svg);
-  el('rect', { width: W, height: H, fill: fx.linear(SKIES[kind]) }, g);
-  if (kind === 'night') stars(g, rng(seed), count, { x: 0, y: 0, w: W, h: 460 });
+  el('rect', { x: -PAD, y: -PAD, width: W + 2 * PAD, height: H + 2 * PAD, fill: fx.linear(SKIES[kind]) }, g);
+  if (kind === 'night') stars(g, rng(seed), count, { x: -PAD, y: -PAD, w: W + 2 * PAD, h: 460 + PAD });
   return g;
 }
 
@@ -56,18 +59,18 @@ export function cloud(g, fx, x, y, s = 1, color = C.white) {
 /** Rolling hills: a band of paper from y down to the bottom. */
 export function hills(g, fx, y, color, { seed = 2, amp = 40, step = 160, filter = 'lift' } = {}) {
   const rand = rng(seed);
-  let d = `M0,${H} L0,${y}`;
-  for (let x = 0; x <= W; x += step) d += ` Q${x + step / 2},${r1(y - amp * (0.4 + rand()))} ${x + step},${r1(y + (rand() - 0.5) * amp * 0.5)}`;
-  return el('path', { d: `${d} L${W},${H}Z`, fill: color, filter: fx[filter] }, g);
+  let d = `M${-PAD},${H + PAD} L${-PAD},${y}`;
+  for (let x = -PAD; x <= W + PAD; x += step) d += ` Q${x + step / 2},${r1(y - amp * (0.4 + rand()))} ${x + step},${r1(y + (rand() - 0.5) * amp * 0.5)}`;
+  return el('path', { d: `${d} L${W + PAD + step},${H + PAD}Z`, fill: color, filter: fx[filter] }, g);
 }
 
 /** Sea in layered scalloped bands. */
 export function sea(g, fx, y, { color = '#3f6f86', bands = 4 } = {}) {
   for (let i = 0; i < bands; i++) {
     const top = y + i * ((H - y) / bands);
-    let d = `M0,${H} L0,${top}`;
-    for (let x = 0; x <= W; x += 80) d += ` Q${x + 40},${top - 16} ${x + 80},${top}`;
-    el('path', { d: `${d} L${W},${H}Z`, fill: shade(color, -i * 10), filter: fx.far }, g);
+    let d = `M${-PAD},${H + PAD} L${-PAD},${top}`;
+    for (let x = -PAD; x <= W + PAD; x += 80) d += ` Q${x + 40},${top - 16} ${x + 80},${top}`;
+    el('path', { d: `${d} L${W + PAD + 80},${H + PAD}Z`, fill: shade(color, -i * 10), filter: fx.far }, g);
     for (let x = 30 + i * 37; x < W; x += 210) el('path', { d: `M${x},${top + 26} q20,-10 40,0`, stroke: shade(color, 40), 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, g);
   }
 }

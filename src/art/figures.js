@@ -234,3 +234,12 @@ export function baby(parent, fx, { x, y, s = 1 }) {
   el('path', { d: 'M30,-6 Q34,-3 38,-6', stroke: '#2a1e18', 'stroke-width': 2, fill: 'none', 'stroke-linecap': 'round' }, g);
   return g;
 }
+
+/** Shoulder joints in figure space; arm groups rotate about these. */
+export const SHOULDER = { front: [22, -144], back: [-22, -144] };
+
+/** Point a figure's arms (degrees, as in POSES). Either may be null to leave it alone. */
+export function setArms(fig, front, back) {
+  if (fig.armF && front != null) fig.armF.setAttribute('transform', `translate(${SHOULDER.front}) rotate(${Math.round(front * 10) / 10})`);
+  if (fig.armB && back != null) fig.armB.setAttribute('transform', `translate(${SHOULDER.back}) rotate(${Math.round(back * 10) / 10})`);
+}

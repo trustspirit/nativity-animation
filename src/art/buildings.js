@@ -5,15 +5,16 @@ const rect = (g, x, y, w, h, fill, extra = {}) => el('rect', { x, y, width: w, h
 const winGlow = (lit) => (lit ? C.gold : '#2e261f');
 
 /** Flat-roofed house of the ancient Near East: lit or dark windows, beam ends, an outside stair. */
-export function house(parent, fx, { w = 160, h = 120, color = C.sand, lit = false, stairs = false, door = true, ...o }) {
+export function house(parent, fx, { w = 160, h = 120, color = C.sand, lit = false, stairs = false, door = true, beams = true, ...o }) {
   const g = placed(parent, o, { filter: fx.lift });
   const side = w * 0.24, x0 = -w / 2;
   rect(g, x0, -h, w - side, h, color);
   rect(g, x0 + w - side, -h + 6, side, h - 6, shade(color, -26));
   rect(g, x0 - 4, -h - 10, w - side + 8, 12, shade(color, 12));
-  for (let x = x0 + 14; x < x0 + w - side - 8; x += 24) el('circle', { cx: x, cy: -h + 16, r: 4, fill: C.woodDark }, g);
+  if (beams) for (let x = x0 + 14; x < x0 + w - side - 8; x += 24) el('circle', { cx: x, cy: -h + 16, r: 4, fill: C.woodDark }, g);
   if (door) el('path', { d: `M${x0 + 22},0 L${x0 + 22},-46 Q${x0 + 38},-62 ${x0 + 54},-46 L${x0 + 54},0Z`, fill: shade(color, -70) }, g);
   rect(g, x0 + w - side - 52, -h + 34, 22, 26, winGlow(lit), { rx: 2 });
+  if (!door && w < 110) rect(g, x0 + 14, -h + 40, 16, 20, winGlow(lit), { rx: 2 });
   if (stairs) {
     const sx = x0 + w - side;
     let d = `M${sx},0`;

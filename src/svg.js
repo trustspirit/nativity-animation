@@ -44,3 +44,9 @@ export const C = {
   robeOchre: '#b98a3e', robeTeal: '#3f7a80', robeGrey: '#8c8a82', ink: '#2a2622',
   suit: '#2f3440', suitBlue: '#2f4060', coat1830: '#3a302a',
 };
+
+export const r2 = (v) => Math.round(v * 100) / 100;
+/** Set a transform quickly. */
+export const tf = (node, value) => node.setAttribute('transform', value);
+/** Set opacity, clamped to 0–1. */
+export const op = (node, value) => node.setAttribute('opacity', r2(Math.max(0, Math.min(1, value))));
