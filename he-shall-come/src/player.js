@@ -9,7 +9,8 @@ import { buildTimebar } from './timebar.js';
 import { builders } from './scenes/index.js';
 import { renderSubtitles, roleLabel } from './subtitles.js';
 import { renderPrint } from './print.js';
-import { applyReaders } from './readers.js';
+import { applyReaders, setReaders, saveReaders } from './readers.js';
+import { fetchSharedReaders } from './shared-readers.js';
 import { SOUNDTRACK, TRACKS, musicAt } from './music.js';
 
 
@@ -274,6 +275,13 @@ function buildGrain() {
 buildGrain();
 buildChrome();
 loadMusic();
+
+// the cast sheet is shared: once the list arrives, show those names (and keep a copy for offline use)
+if (!state.exporting) fetchSharedReaders().then((names) => {
+  saveReaders(names); setReaders(ROLES, names);
+  [...$('b-focus').options].forEach((o) => { if (ROLES[o.value]) o.text = roleLabel(o.value); });
+  applyMode();
+}).catch(() => { /* offline: the names saved in this browser stay */ });
 applyMode();
 requestAnimationFrame(tick);
 
