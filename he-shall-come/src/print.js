@@ -31,6 +31,50 @@ const tag = (name, className, text) => {
   return node;
 };
 
+/**
+ * Where a practice run stands `elapsed` seconds after pressing 연습: a `lead`-second countdown
+ * ("ready", with `count` 3·2·1), then the line's own time ("read", `progress` 0→1, `left` seconds),
+ * then "done".
+ */
+export function practicePhase(elapsed, duration, lead = 3) {
+  if (elapsed < lead) return { phase: 'ready', count: Math.ceil(lead - elapsed), progress: 0, left: duration };
+  const into = elapsed - lead;
+  if (into < duration) return { phase: 'read', count: 0, progress: into / duration, left: duration - into };
+  return { phase: 'done', count: 0, progress: 1, left: 0 };
+}
+
+// one practice run at a time, right inside the line's row: a countdown, then a bar that runs for
+// exactly as long as the line is on screen in the film
+let running = null;
+function practise(row, cue) {
+  const again = running && running.row === row;
+  if (running) running.stop();
+  if (again) return;                       // pressing the same line again stops it
+  const box = tag('div', 'run'), bar = tag('div', 'bar'), fill = tag('i'), label = tag('span', 'say');
+  bar.append(fill); box.append(bar, label);
+  row.append(box); row.classList.add('running');
+  const btn = row.querySelector('.go'); btn.textContent = '■ 멈춤';
+  const duration = cue.end - cue.start, t0 = performance.now();
+  let frame = 0;
+  const stop = (keep = false) => {
+    cancelAnimationFrame(frame);
+    row.classList.remove('running'); btn.textContent = '연습 ▶';
+    if (!keep) box.remove();
+    if (running && running.row === row) running = null;
+  };
+  running = { row, stop: () => stop() };
+  const step = () => {
+    const p = practicePhase((performance.now() - t0) / 1000, duration);
+    fill.style.width = `${(p.progress * 100).toFixed(1)}%`;
+    box.className = `run ${p.phase}`;
+    if (p.phase === 'ready') label.textContent = `준비… ${p.count}`;
+    else if (p.phase === 'read') label.textContent = `지금 읽으세요 · ${p.left.toFixed(1)}초 남음`;
+    else { label.textContent = `끝 — ${duration.toFixed(1)}초 안에 읽었으면 딱 맞습니다`; stop(true); setTimeout(() => box.isConnected && !row.classList.contains('running') && box.remove(), 2500); return; }
+    frame = requestAnimationFrame(step);
+  };
+  step();
+}
+
 function cueRow(cue, { mine = true, practice = '' } = {}) {
   const row = tag('div', mine ? 'cue' : 'cue other');
   const role = ROLES[cue.role];
@@ -38,10 +82,10 @@ function cueRow(cue, { mine = true, practice = '' } = {}) {
   const text = tag('span', 'x', cue.text);
   if (cue.source) text.append(tag('span', cue.verified ? 's' : 's warn', cue.verified ? cue.source : `${cue.source} · 본문 확인 필요`));
   if (practice) {
-    // jump into rehearsal a few seconds before this line, with this role highlighted
-    const a = tag('a', 'go', '연습 ▶');
-    a.href = `index.html?mode=rehearse&t=${Math.max(0, cue.start - 3).toFixed(1)}&focus=${encodeURIComponent(practice)}`;
-    text.append(a);
+    const btn = tag('button', 'go', '연습 ▶');
+    btn.type = 'button';
+    btn.addEventListener('click', () => practise(row, cue));
+    text.append(btn);
   }
   row.append(text);
   return row;
@@ -88,7 +132,7 @@ export function renderPrint(root, { role = '' } = {}) {
 
   if (mine) {
     root.append(bar, tag('h1', '', '그가 오시리라 — 내 대사 모아 보기'),
-      tag('p', 'meta', '위에서 다른 역할을 고르거나 ‘전체 대본’으로 돌아갈 수 있습니다. ‘연습 ▶’을 누르면 그 줄 3초 전부터 녹음 연습 화면이 열립니다.'),
+      tag('p', 'meta', '위에서 다른 역할을 고르거나 ‘전체 대본’으로 돌아갈 수 있습니다. ‘연습 ▶’을 누르면 3초 준비 뒤 그 줄의 시간만큼 막대가 차오릅니다. 막대가 다 차기 전에 읽으면 됩니다. 다시 누르면 멈춥니다.'),
       readerSection(mine, { practice: true }));
     root.querySelector('section.reader').classList.add('alone');
     return;

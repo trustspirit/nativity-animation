@@ -93,7 +93,14 @@ body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 3
 #print .toolbar .btn { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; color: #111; text-decoration: none; }
 #print .toolbar .pick { font: inherit; padding: 6px 8px; border: 1px solid #111; background: #fff; max-width: 60vw; }
 #print section.reader.alone { break-before: auto; }
-#print .cue .go { display: inline-block; margin-left: 10px; font-family: var(--ui); font-size: 12px; color: #8a3b1e; text-decoration: none; border: 1px solid #c9a58f; padding: 1px 7px; vertical-align: 2px; }
+#print .cue .go { display: inline-block; margin-left: 10px; font-family: var(--ui); font-size: 12px; color: #8a3b1e; background: #fff; border: 1px solid #c9a58f; padding: 1px 7px; vertical-align: 2px; cursor: pointer; }
+#print .cue.running { background: #fbf4ec; }
+#print .cue .run { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 4px 0 2px; }
+#print .cue .run .bar { flex: 1; height: 10px; background: #eadfd3; position: relative; overflow: hidden; }
+#print .cue .run .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: #a8492f; }
+#print .cue .run.ready .bar i { background: transparent; }
+#print .cue .run .say { font-size: 13px; color: #8a3b1e; font-weight: 600; min-width: 170px; font-variant-numeric: tabular-nums; }
+#print .cue .run.done .bar i { background: #6f8a4e; }
 #print .cue .go:hover { background: #f6ebe3; }
 @media print { #print .cue .go { display: none; } }
 #print .toolbar button { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
