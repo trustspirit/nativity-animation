@@ -1,6 +1,6 @@
 // Subtitle line and the rehearsal panel. Pure view: reads the script, writes the DOM.
 import { CUES, ROLES } from './script.js';
-import { cueAt, nextCueAfter } from './timeline.js';
+import { cueAt, nextCueAfter, seconds } from './timeline.js';
 
 const $ = (id) => document.getElementById(id);
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -19,7 +19,7 @@ export function renderSubtitles(t, { rehearse = false, focusRole = '' } = {}) {
     $('sub-line').textContent = cue ? cue.text : '';
     $('sub-role').textContent = cue ? roleLabel(cue.role) : '';
     $('sub-role').style.color = cue ? ROLES[cue.role].color : '';
-    $('re-num').textContent = cue ? `#${cue.n}` : '—';
+    $('re-num').textContent = cue ? `#${cue.n} · ${seconds(cue)}` : '—';
     $('re-role').textContent = cue ? roleLabel(cue.role) : '쉼';
     $('re-role').style.color = cue ? ROLES[cue.role].color : '';
     $('rehearsal').classList.toggle('unverified', !!cue && cue.verified === false);
@@ -37,7 +37,7 @@ export function renderSubtitles(t, { rehearse = false, focusRole = '' } = {}) {
     box.textContent = '';
     if (next) {
       const head = document.createElement('b');
-      head.textContent = `다음 #${next.n} ${roleLabel(next.role)} · ${Math.ceil(wait)}초 뒤 (${clock(next.start)})\n`;
+      head.textContent = `다음 #${next.n} ${roleLabel(next.role)} · ${Math.ceil(wait)}초 뒤 (${clock(next.start)}) · ${seconds(next)} 동안 읽기\n`;
       box.append(head, next.text);
     } else box.textContent = '마지막 자막입니다';
   }

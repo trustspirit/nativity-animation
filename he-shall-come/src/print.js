@@ -1,5 +1,6 @@
 // Printable scripts: the whole narration, then one page per reader with their lines marked.
 import { CUES, ROLES, SCENES } from './script.js';
+import { seconds } from './timeline.js';
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -32,7 +33,7 @@ const tag = (name, className, text) => {
 function cueRow(cue, { mine = true } = {}) {
   const row = tag('div', mine ? 'cue' : 'cue other');
   const role = ROLES[cue.role];
-  row.append(tag('span', 'n', `#${cue.n}`), tag('span', 't', clock(cue.start)), tag('span', 'r', role.reader ? `${role.label} (${role.reader})` : role.label));
+  row.append(tag('span', 'n', `#${cue.n}`), tag('span', 't', clock(cue.start)), tag('span', 'd', seconds(cue)), tag('span', 'r', role.reader ? `${role.label} (${role.reader})` : role.label));
   const text = tag('span', 'x', cue.text);
   if (cue.source) text.append(tag('span', cue.verified ? 's' : 's warn', cue.verified ? cue.source : `${cue.source} · 본문 확인 필요`));
   row.append(text);
@@ -47,7 +48,7 @@ export function renderPrint(root, onClose) {
   back.addEventListener('click', onClose); print.addEventListener('click', () => window.print());
   bar.append(back, print);
   root.append(bar, tag('h1', '', '그가 오시리라 — 낭독 대본'),
-    tag('p', 'meta', `전체 ${clock(SCENES.at(-1).end)} · 자막 ${CUES.length}개 · 경전 인용은 교회 공식 한국어 본문 그대로입니다.`));
+    tag('p', 'meta', `전체 ${clock(SCENES.at(-1).end)} · 자막 ${CUES.length}개 · 시작 시각 옆의 초는 그 줄을 읽을 시간입니다 · 경전 인용은 교회 공식 한국어 본문 그대로입니다.`));
 
   for (const scene of SCENES) {
     root.append(tag('h2', '', `장면 ${scene.id}. ${scene.title} (${clock(scene.start)}–${clock(scene.end)})`));
@@ -57,7 +58,7 @@ export function renderPrint(root, onClose) {
   for (const group of groupByReader(CUES, ROLES)) {
     const page = tag('section', 'reader');
     const title = group.roles.includes(group.reader) ? group.reader : `${group.reader} — ${group.roles.join(', ')}`;
-    page.append(tag('h2', '', title), tag('p', 'meta', `읽을 자막 ${group.cues.length}개 · 굵은 줄이 내 차례이고, 흐린 줄은 바로 앞 사람의 마지막 줄입니다.`));
+    page.append(tag('h2', '', title), tag('p', 'meta', `읽을 자막 ${group.cues.length}개 · 굵은 줄이 내 차례이고, 흐린 줄은 바로 앞 사람의 마지막 줄입니다. 시간 옆의 초는 그 줄을 읽을 시간입니다.`));
     for (const cue of group.cues) {
       const before = CUES[CUES.indexOf(cue) - 1];
       if (before && !group.cues.includes(before)) page.append(cueRow(before, { mine: false }));
