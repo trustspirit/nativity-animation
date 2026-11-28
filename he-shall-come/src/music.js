@@ -36,7 +36,7 @@ export function layoutTracks(durations, total, { lead = 0, trail = 0 } = {}) {
   return { starts, overlap };
 }
 
-import { DURATION } from './script.js';
+import { DURATION, CUES } from './script.js';
 
 export const LEAD = 2.5, TRAIL = 2;   // the film fades in and out; the music waits for it and is done before it
 export const PLAN = TRACKS.length ? layoutTracks(TRACKS.map((t) => t.length), DURATION, { lead: LEAD, trail: TRAIL }) : { starts: [], overlap: 0 };
@@ -51,4 +51,38 @@ export function musicAt(t, tracks = TRACKS, plan = PLAN) {
     if (t < plan.starts[i] + tracks[i].length) return { index: i, offset: t - plan.starts[i] };
   }
   return { index: -1, offset: 0, next: -1 };
+}
+
+/**
+ * Ducking: the choir steps back while a line is being read, so the recorded voices sit clearly on top,
+ * and comes up again in the pauses between them. `level` is the music's share of its normal volume
+ * under a voice (0.25 ≈ −12 dB); it starts to dip `attack` seconds before a line and returns over
+ * `release` seconds after it. Lines closer together than `bridge` seconds share one dip, so the music
+ * does not bob up and down in the short breaths between sentences.
+ */
+export const DUCK = { level: 0.25, attack: 0.4, release: 1.2, bridge: 2.5 };
+
+/** The spans [from, to] during which someone is speaking, with short gaps bridged. */
+export function duckWindows(cues = CUES, { bridge = DUCK.bridge } = {}) {
+  const spans = [];
+  for (const c of [...cues].sort((a, b) => a.start - b.start)) {
+    const lastSpan = spans[spans.length - 1];
+    if (lastSpan && c.start - lastSpan[1] < bridge) lastSpan[1] = Math.max(lastSpan[1], c.end);
+    else spans.push([c.start, c.end]);
+  }
+  return spans;
+}
+
+const WINDOWS = duckWindows();
+const ease = (x) => x * x * (3 - 2 * x);
+
+/** The music's volume factor (DUCK.level…1) at film time `t`. */
+export function musicLevel(t, windows = WINDOWS, { level = DUCK.level, attack = DUCK.attack, release = DUCK.release } = {}) {
+  let depth = 0;
+  for (const [from, to] of windows) {
+    if (t < from - attack) break;
+    const d = t < from ? (t - (from - attack)) / attack : t <= to ? 1 : 1 - (t - to) / release;
+    depth = Math.max(depth, Math.min(1, Math.max(0, d)));
+  }
+  return 1 - (1 - level) * ease(depth);
 }

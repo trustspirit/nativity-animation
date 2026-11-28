@@ -11,7 +11,7 @@ import { renderSubtitles, roleLabel } from './subtitles.js';
 import { renderPrint } from './print.js';
 import { applyReaders, setReaders, saveReaders } from './readers.js';
 import { fetchSharedReaders } from './shared-readers.js';
-import { SOUNDTRACK, TRACKS, musicAt } from './music.js';
+import { SOUNDTRACK, TRACKS, musicAt, musicLevel } from './music.js';
 
 
 // names typed on the cast sheet (cast.html) show in rehearsal mode and on the printed scripts
@@ -77,12 +77,13 @@ function renderChrome(t, index) {
 // Two sources: a soundtrack file built by `npm run music` (used when it is there, e.g. on your own
 // computer), otherwise the recordings are played one after another straight from the Church's servers.
 // One <audio> element does all the playing, so a phone that allowed the first play() allows the rest.
+const MUSIC_VOLUME = 0.4;   // between lines; under a voice it drops to DUCK.level of this
 const music = { audio: null, on: true, mode: null, loaded: -1, pending: null };
 
 function loadMusic() {
   if (state.exporting || !TRACKS.length) return;
   const audio = new Audio();
-  audio.preload = 'auto'; audio.volume = 0.4;   // a sung choir sits under the spoken lines
+  audio.preload = 'auto'; audio.volume = MUSIC_VOLUME;
   audio.addEventListener('loadedmetadata', () => {
     if (!music.mode) { music.mode = 'file'; music.audio = audio; $('b-music').hidden = false; }
     if (music.pending !== null) { audio.currentTime = music.pending; music.pending = null; }
@@ -112,6 +113,7 @@ function syncMusic() {
   const audio = music.audio;
   if (!audio) return;
   $('b-music').classList.toggle('on', music.on);
+  audio.volume = MUSIC_VOLUME * musicLevel(state.t);   // the choir steps back under every spoken line
   let shouldPlay = music.on && state.playing && state.mode !== 'print';
   if (music.mode === 'file') {
     if (Math.abs(audio.currentTime - state.t) > 0.25) audio.currentTime = Math.min(state.t, audio.duration || state.t);
