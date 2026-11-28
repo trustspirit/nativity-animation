@@ -1,0 +1,155 @@
+// Stage sets: each draws a whole place into parallax layers and returns its actors.
+// make(parent) gives { root, sky, far, mid, near }; scenes move the layers with shoot().
+// The gallery draws the same sets, so what is reviewed there is what plays in the film.
+import { el, C } from '../svg.js';
+import { figure, child } from '../art/figures.js';
+import { CAST } from '../art/cast.js';
+import * as A from '../art/animals.js';
+import * as B from '../art/buildings.js';
+import * as N from '../art/nature.js';
+import * as S from '../art/backdrops.js';
+
+export function makeLayers(parent) {
+  const root = el('g', {}, parent);
+  const names = ['sky', 'far', 'mid', 'near'];
+  const layers = { root };
+  for (const n of names) layers[n] = el('g', {}, root);
+  return layers;
+}
+
+const still = { blink: true };
+
+export function jerusalem(L, fx) {
+  S.sky(L.sky, fx, 'day');
+  S.sun(L.sky, fx, 1380, 150, 60);
+  S.cloud(L.sky, fx, 300, 170, 1.1); S.cloud(L.sky, fx, 900, 120, 0.8);
+  S.hills(L.far, fx, 500, '#9fb08c', { seed: 3, filter: 'far' });
+  B.cityWall(L.far, fx, { x: 1050, y: 560, w: 900, s: 0.7 });
+  B.templeJerusalem(L.far, fx, { x: 1150, y: 520, s: 0.7 });
+  B.house(L.far, fx, { x: 720, y: 560, s: 0.7 }); B.house(L.far, fx, { x: 860, y: 560, w: 120, h: 150, s: 0.7, color: C.stoneLight });
+  S.hills(L.mid, fx, 620, '#c9a86e', { seed: 8, amp: 20 });
+  N.olive(L.mid, fx, { x: 140, y: 700, s: 1.1 }); N.olive(L.mid, fx, { x: 1480, y: 690, s: 0.9, seed: 9 });
+  S.hills(L.near, fx, 720, '#b08d55', { seed: 5, amp: 14 });
+  const isaiah = figure(L.near, fx, { ...CAST.isaiah, x: 560, y: 800, s: 1.2, ...still });
+  const man = figure(L.near, fx, { ...CAST.townsman, x: 820, y: 810, s: 1, face: -1, blinkOffset: 0.6 });
+  const woman = figure(L.near, fx, { ...CAST.townswoman, x: 940, y: 815, s: 0.95, face: -1, blinkOffset: 1 });
+  const boy = child(L.near, fx, { ...CAST.shepherdBoy, x: 1040, y: 820, face: -1, mood: 'awe', blinkOffset: 1.7 });
+  N.grass(L.near, fx, { x: 300, y: 820 }); N.grass(L.near, fx, { x: 1300, y: 830, s: 1.2 });
+  return { isaiah, man, woman, boy, cast: [[isaiah, '이사야', 'isaiah']] };
+}
+
+/** A hill above the little town of Bethlehem, from day into night (Micah). */
+export function micahHill(L, fx) {
+  const day = S.sky(L.sky, fx, 'dusk');
+  const night = S.sky(L.sky, fx, 'night', { seed: 9, stars: 110 });
+  const sun = el('g', {}, L.sky);
+  S.sun(sun, fx, 1180, 470, 70, '#fbd38a');
+  S.hills(L.far, fx, 520, '#8a7a8a', { seed: 61, amp: 50, step: 240, filter: 'far' });
+  const town = el('g', {}, L.far);
+  const lit = el('g', {}, L.far);
+  for (const [x, w, h] of [[1060, 80, 70], [1130, 64, 96], [1200, 96, 72], [1290, 70, 84], [1350, 60, 60]]) {
+    B.house(town, fx, { x, y: 540, w, h, s: 0.75, color: '#c8a878', door: false, beams: false });
+    B.house(lit, fx, { x, y: 540, w, h, s: 0.75, color: '#4a5a70', lit: true, door: false, beams: false });
+  }
+  S.hills(L.mid, fx, 600, '#b98a5a', { seed: 62, amp: 30 });
+  N.olive(L.mid, fx, { x: 820, y: 640, s: 0.7, seed: 12 });
+  N.cypress(L.mid, fx, { x: 960, y: 640, h: 200 });
+  el('path', { d: 'M-40,900 L-40,640 Q220,600 520,680 Q640,720 700,900Z', fill: '#9a6f45', filter: fx.lift }, L.near);
+  const micah = figure(L.near, fx, { ...CAST.micah, x: 360, y: 700, s: 1.15, ...still });
+  N.bush(L.near, fx, { x: 120, y: 690, w: 140, color: C.leafDark });
+  N.grass(L.near, fx, { x: 560, y: 760, s: 1.3 });
+  return { micah, day, night, sun, town, lit, cast: [[micah, '미가', 'micah']] };
+}
+
+export function wilderness(L, fx) {
+  S.sky(L.sky, fx, 'dusk');
+  S.sun(L.sky, fx, 980, 520, 80, '#fbd38a');
+  S.hills(L.far, fx, 560, '#c98a5a', { seed: 11, amp: 60, step: 260, filter: 'far' });
+  S.hills(L.mid, fx, 650, '#d9a066', { seed: 12, amp: 40, step: 300 });
+  B.tent(L.mid, fx, { x: 1240, y: 690, s: 1.2 }); B.tent(L.mid, fx, { x: 1440, y: 660, s: 0.8, color: C.robeOchre });
+  N.palm(L.mid, fx, { x: 120, y: 720, h: 420, lean: 70 }); N.palm(L.mid, fx, { x: 1560, y: 690, h: 280, lean: -50, seed: 4 });
+  S.hills(L.near, fx, 740, '#b9773f', { seed: 13, amp: 16 });
+  const camel = A.camel(L.near, fx, { x: 960, y: 800, s: 1.1, face: -1 });
+  const lehi = figure(L.near, fx, { ...CAST.lehi, x: 470, y: 820, s: 1.1, pose: 'open' });
+  const nephi = figure(L.near, fx, { ...CAST.nephi, x: 640, y: 820, s: 1.05, face: -1, blinkOffset: 1 });
+  const sariah = figure(L.near, fx, { ...CAST.townswoman, x: 750, y: 824, s: 0.95, face: -1, blinkOffset: 2 });
+  return { lehi, nephi, sariah, camel, cast: [[lehi, '리하이'], [nephi, '니파이', 'nephi'], [sariah, '사라이아']] };
+}
+
+export function sea(L, fx) {
+  S.sky(L.sky, fx, 'day');
+  S.cloud(L.sky, fx, 260, 140, 1); S.cloud(L.sky, fx, 1200, 200, 1.3); S.cloud(L.sky, fx, 700, 90, 0.7);
+  S.sea(L.far, fx, 600);
+  const boat = el('g', {}, L.mid);
+  B.ship(boat, fx, { x: 800, y: 720, s: 1.2 });
+  el('animateTransform', { attributeName: 'transform', type: 'rotate', values: '-1.5 800 720;1.5 800 720;-1.5 800 720', dur: '6s', repeatCount: 'indefinite' }, boat);
+  for (const [x, y, s] of [[300, 300, 1], [360, 270, 0.8], [1320, 360, 0.9]]) A.bird(L.sky, fx, { x, y, s, color: '#3a4a5a' });
+  S.sea(L.near, fx, 780, { color: '#2f5f76', bands: 2 });
+  return { boat, cast: [] };
+}
+
+export function shepherdsField(L, fx) {
+  S.sky(L.sky, fx, 'night', { seed: 4 });
+  S.newStar(L.sky, fx, 360, 120, 20);
+  S.hills(L.far, fx, 470, '#2b3d52', { seed: 21, filter: 'far' });
+  for (const [x, w, h] of [[180, 90, 80], [270, 70, 110], [360, 110, 80], [470, 80, 95]]) B.house(L.far, fx, { x, y: 470, w, h, s: 0.7, color: '#4a5a70', lit: true, door: false, beams: false });
+  S.hills(L.mid, fx, 600, '#2f5a5e', { seed: 22, amp: 60 });
+  const angel = figure(L.mid, fx, { ...CAST.angel, x: 1120, y: 560, s: 1.15, pose: 'open', mood: 'joy' });
+  S.hills(L.near, fx, 720, '#244a55', { seed: 23, amp: 20 });
+  for (const [x, y, s, f] of [[250, 760, 1, 1], [380, 790, 0.9, 1], [520, 770, 0.85, -1], [180, 820, 1.1, 1], [640, 810, 0.8, 1]]) A.sheep(L.near, fx, { x, y, s, face: f });
+  A.lamb(L.near, fx, { x: 450, y: 830 });
+  const old = figure(L.near, fx, { ...CAST.shepherdOld, x: 790, y: 830, s: 1.1, mood: 'awe' });
+  const young = figure(L.near, fx, { ...CAST.shepherdYoung, x: 920, y: 836, s: 1.05, mood: 'awe', pose: 'raise1', blinkOffset: 1 });
+  const boy = child(L.near, fx, { ...CAST.shepherdBoy, x: 690, y: 840, s: 1.1, mood: 'awe', blinkOffset: 2 });
+  return { angel, old, young, boy, cast: [[angel, '주의 사자', 'angel'], [old, '목자'], [young, '목자'], [boy, '목동']] };
+}
+
+export function signNight(L, fx) {
+  S.sky(L.sky, fx, 'sign');
+  S.newStar(L.sky, fx, 1180, 160, 28);
+  S.hills(L.far, fx, 520, '#d79a5e', { seed: 31, filter: 'far' });
+  B.steppedTemple(L.far, fx, { x: 1160, y: 600, s: 0.95 });
+  B.thatchHouse(L.mid, fx, { x: 300, y: 620, s: 0.9 }); B.thatchHouse(L.mid, fx, { x: 520, y: 600, w: 130, s: 0.75 });
+  N.palm(L.mid, fx, { x: 760, y: 640, h: 300, lean: 30, seed: 7 });
+  S.hills(L.near, fx, 680, '#b97a45', { seed: 32, amp: 20 });
+  const nephi = figure(L.near, fx, { ...CAST.nephi3, x: 640, y: 830, s: 1.15, pose: 'raise', mood: 'joy' });
+  const man = figure(L.near, fx, { ...CAST.nephiteMan, x: 820, y: 830, s: 1.05, pose: 'point', mood: 'awe', blinkOffset: 1 });
+  const woman = figure(L.near, fx, { ...CAST.nephiteWoman, x: 940, y: 834, s: 1, mood: 'awe', blinkOffset: 1.5 });
+  const kid = child(L.near, fx, { ...CAST.nephiteWoman, x: 1040, y: 840, s: 1.1, mood: 'joy', pose: 'wave', blinkOffset: 2 });
+  const other = figure(L.near, fx, { ...CAST.nephiteMan, x: 400, y: 840, s: 1.05, mood: 'awe', skin: C.skin2, robe: C.robeRed, blinkOffset: 0.4 });
+  return { nephi, man, woman, kid, other, cast: [[nephi, '니파이']] };
+}
+
+export function fayette(L, fx) {
+  S.sky(L.sky, fx, 'spring');
+  S.cloud(L.sky, fx, 380, 150, 1.2); S.cloud(L.sky, fx, 1250, 110, 0.9);
+  S.hills(L.far, fx, 520, '#8fae7a', { seed: 41, filter: 'far' });
+  N.oak(L.mid, fx, { x: 160, y: 640, s: 1.2 }); N.oak(L.mid, fx, { x: 1460, y: 640, s: 1.05, seed: 7, color: C.leafLight });
+  B.logHouse(L.mid, fx, { x: 820, y: 640 });
+  S.hills(L.near, fx, 660, '#7d9e66', { seed: 42, amp: 16 });
+  B.fence(L.near, fx, { x: 300, y: 700, w: 420 });
+  const joseph = figure(L.near, fx, { ...CAST.josephSmith, x: 640, y: 820, s: 1.1, pose: 'open' });
+  const man = figure(L.near, fx, { outfit: 'coat1830', coat: '#4a4a3e', hair: 'short', hairColor: C.hairBrown, beard: C.hairBrown, beardStyle: 'short', skin: C.skin1, x: 830, y: 824, s: 1.05, face: -1, blinkOffset: 1 });
+  const woman = figure(L.near, fx, { outfit: 'dress', robe: '#5d6b8a', robe2: C.cream, hair: 'bun', hairColor: C.hairBrown, skin: C.skin1, x: 950, y: 826, s: 1, face: -1, mood: 'joy', blinkOffset: 2 });
+  N.flowers(L.near, fx, { x: 1150, y: 840, s: 1.2 }); N.flowers(L.near, fx, { x: 420, y: 860, color: C.gold });
+  return { joseph, man, woman, cast: [[joseph, '조셉 스미스', 'josephSmith']] };
+}
+
+export function today(L, fx) {
+  S.sky(L.sky, fx, 'dusk');
+  S.newStar(L.sky, fx, 1300, 120, 14);
+  S.hills(L.far, fx, 560, '#6d6a7a', { seed: 51, filter: 'far' });
+  B.chapel(L.mid, fx, { x: 1000, y: 680, lit: true });
+  N.oak(L.mid, fx, { x: 260, y: 690, s: 1.1, color: '#5d7550' });
+  S.hills(L.near, fx, 690, '#4f5d55', { seed: 52, amp: 12 });
+  const father = figure(L.near, fx, { ...CAST.father, x: 560, y: 820, s: 1.05 });
+  const mother = figure(L.near, fx, { ...CAST.mother, x: 680, y: 824, s: 1, mood: 'joy', blinkOffset: 1 });
+  const girl = child(L.near, fx, { ...CAST.girl, x: 770, y: 830, s: 1.1, mood: 'joy', blinkOffset: 2 });
+  const boy = child(L.near, fx, { ...CAST.boy, x: 460, y: 830, s: 1.1, pose: 'wave', mood: 'joy', blinkOffset: 0.5 });
+  const snow = el('g', { fill: C.white, opacity: 0.85 }, L.near);
+  for (let i = 0; i < 60; i++) {
+    const f = el('circle', { cx: (i * 137) % 1600, cy: (i * 263) % 700, r: 2 + (i % 3) }, snow);
+    el('animateTransform', { attributeName: 'transform', type: 'translate', values: `0 0;${(i % 5) * 6 - 12} 200`, dur: `${8 + (i % 5)}s`, repeatCount: 'indefinite', begin: `-${i % 7}s` }, f);
+  }
+  return { father, mother, girl, boy, cast: [] };
+}
