@@ -193,7 +193,10 @@ export function shepherdsField(L, fx) {
 
 export function signNight(L, fx) {
   S.sky(L.sky, fx, 'sign');
-  S.newStar(L.sky, fx, 1180, 160, 28);
+  const sun = el('g', {}, L.sky);
+  S.sun(sun, fx, 380, 470, 64, '#fbe3a0');
+  const star = el('g', {}, L.sky);
+  S.newStar(star, fx, 1180, 160, 28);
   S.hills(L.far, fx, 520, '#d79a5e', { seed: 31, filter: 'far' });
   B.steppedTemple(L.far, fx, { x: 1160, y: 600, s: 0.95 });
   B.thatchHouse(L.mid, fx, { x: 300, y: 620, s: 0.9 }); B.thatchHouse(L.mid, fx, { x: 520, y: 600, w: 130, s: 0.75 });
@@ -204,7 +207,82 @@ export function signNight(L, fx) {
   const woman = figure(L.near, fx, { ...CAST.nephiteWoman, x: 940, y: 834, s: 1, mood: 'awe', blinkOffset: 1.5 });
   const kid = child(L.near, fx, { ...CAST.nephiteWoman, x: 1040, y: 840, s: 1.1, mood: 'joy', pose: 'wave', blinkOffset: 2 });
   const other = figure(L.near, fx, { ...CAST.nephiteMan, x: 400, y: 840, s: 1.05, mood: 'awe', skin: C.skin2, robe: C.robeRed, blinkOffset: 0.4 });
-  return { nephi, man, woman, kid, other, cast: [[nephi, '니파이']] };
+  return { nephi, man, woman, kid, other, sun, star, cast: [[nephi, '니파이']] };
+}
+
+/** Zarahemla at dusk, the day set apart: Nephi prays alone (`kneeling`), then rises with joy (`risen`). */
+export function zarahemla(L, fx) {
+  S.sky(L.sky, fx, 'dusk');
+  S.hills(L.far, fx, 540, '#8a6a6a', { seed: 81, filter: 'far' });
+  B.steppedTemple(L.far, fx, { x: 1200, y: 600, s: 0.8, color: '#a8805a' });
+  B.thatchHouse(L.mid, fx, { x: 240, y: 640, s: 0.85, color: '#a89a80' }); B.thatchHouse(L.mid, fx, { x: 430, y: 620, w: 130, s: 0.7, color: '#a89a80' });
+  N.palm(L.mid, fx, { x: 1500, y: 660, h: 300, lean: -30, seed: 5 });
+  S.hills(L.near, fx, 700, '#8a5a3a', { seed: 82, amp: 14 });
+  const light = el('path', { d: 'M640,-400 L800,-400 L900,840 L540,840Z', fill: '#fff1c0', style: 'mix-blend-mode:screen', opacity: 0 }, L.near);
+  const kneeling = el('g', {}, L.near), risen = el('g', { opacity: 0 }, L.near);
+  const nephi = figure(kneeling, fx, { ...CAST.nephi3, x: 720, y: 830, s: 1.15, kneel: true, pose: 'pray', mood: 'sorrow' });
+  const nephiUp = figure(risen, fx, { ...CAST.nephi3, x: 720, y: 830, s: 1.15, pose: 'raise1', mood: 'joy' });
+  const crowd = el('g', {}, L.near);
+  for (const [x, y, s, c, sk] of [[1080, 836, 1, C.robeRed, C.skin3], [1200, 840, 1.05, C.robeGrey, C.skin2], [1320, 834, 0.95, C.robeBrown, C.skin3]]) {
+    figure(crowd, fx, { robe: c, robe2: C.sand, hair: 'short', hairColor: C.hair, beard: C.hair, beardStyle: 'short', skin: sk, x, y, s, face: -1, mood: 'sorrow', blinkOffset: x / 500 });
+  }
+  return { light, kneeling, risen, nephi, nephiUp, cast: [[nephi, '니파이']], castUp: [[nephiUp, '니파이']] };
+}
+
+/** The wise men follow the star across the desert night. Move `caravan`. */
+export function magiDesert(L, fx) {
+  S.sky(L.sky, fx, 'night', { seed: 12, stars: 130 });
+  S.newStar(L.sky, fx, 300, 140, 30);
+  S.hills(L.far, fx, 560, '#3a3450', { seed: 91, amp: 50, step: 300, filter: 'far' });
+  S.hills(L.mid, fx, 650, '#6a5a6a', { seed: 92, amp: 40, step: 360 });
+  N.palm(L.mid, fx, { x: 1380, y: 690, h: 260, lean: -20, seed: 9 });
+  S.hills(L.near, fx, 760, '#8a6a5a', { seed: 93, amp: 10 });
+  const caravan = el('g', {}, L.near);
+  A.camel(caravan, fx, { x: 1080, y: 830, s: 1.3, face: -1 });
+  const m1 = figure(caravan, fx, { ...CAST.magi1, x: 520, y: 836, s: 1.05, face: -1, mood: 'awe', blinkOffset: 0.3 });
+  const m2 = figure(caravan, fx, { ...CAST.magi2, x: 680, y: 830, s: 1.1, face: -1, pose: 'point', mood: 'joy', blinkOffset: 1.1 });
+  const m3 = figure(caravan, fx, { ...CAST.magi3, x: 840, y: 834, s: 1.05, face: -1, mood: 'awe', blinkOffset: 1.9 });
+  return { caravan, m1, m2, m3, cast: [[m1, '박사'], [m2, '박사', 'magi'], [m3, '박사']] };
+}
+
+/** Hiram, Ohio, 1832: Joseph Smith and Sidney Rigdon at the Johnson farm, light from above. */
+export function hiram(L, fx) {
+  S.sky(L.sky, fx, 'spring');
+  S.cloud(L.sky, fx, 300, 130, 1); S.cloud(L.sky, fx, 1300, 170, 1.2);
+  S.hills(L.far, fx, 540, '#9cb886', { seed: 101, filter: 'far' });
+  B.farmhouse(L.mid, fx, { x: 1060, y: 660, s: 0.95 });
+  N.oak(L.mid, fx, { x: 220, y: 660, s: 1.1, seed: 11 });
+  S.hills(L.near, fx, 690, '#86a86c', { seed: 102, amp: 12 });
+  const light = el('ellipse', { cx: 640, cy: 420, rx: 520, ry: 520, fill: fx.glow, opacity: 0 }, L.mid);
+  B.fence(L.near, fx, { x: 1200, y: 760, w: 380 });
+  const joseph = figure(L.near, fx, { ...CAST.josephSmith, x: 560, y: 826, s: 1.12, pose: 'open', mood: 'joy' });
+  const sidney = figure(L.near, fx, { outfit: 'coat1830', coat: '#3e4652', vest: '#d9cdb5', hair: 'part', hairColor: C.hairGrey, beard: C.hairGrey, beardStyle: 'short', skin: C.skin1, x: 800, y: 830, s: 1.05, face: -1, mood: 'awe', blinkOffset: 1.4 });
+  N.flowers(L.near, fx, { x: 340, y: 850, color: C.gold }); N.grass(L.near, fx, { x: 920, y: 850 });
+  return { light, joseph, sidney, cast: [[joseph, '조셉 스미스', 'josephSmith'], [sidney, '시드니 리그돈']] };
+}
+
+/** The year 2000: an apostle at the pulpit before the organ, other apostles beside him. */
+export function apostles(L, fx) {
+  el('rect', { x: -500, y: -500, width: 2600, height: 1900, fill: '#3a3030' }, L.sky);
+  el('ellipse', { cx: 800, cy: 300, rx: 900, ry: 520, fill: fx.glow, opacity: 0.5 }, L.sky);
+  const organ = el('g', { filter: fx.far }, L.far);
+  for (let i = 0; i < 25; i++) {
+    const x = 300 + i * 42, h = 260 + 140 * Math.sin((i / 24) * Math.PI);
+    el('rect', { x, y: 560 - h, width: 30, height: h, rx: 14, fill: i % 2 ? '#d9b65c' : '#c9a24a' }, organ);
+    el('path', { d: `M${x + 6},${560 - h + 40} L${x + 24},${560 - h + 40} L${x + 15},${560 - h + 54}Z`, fill: '#6a5020' }, organ);
+  }
+  el('rect', { x: 260, y: 540, width: 1080, height: 40, fill: '#8a6a48' }, organ);
+  el('rect', { x: -500, y: 560, width: 2600, height: 600, fill: '#6a4a36', filter: fx.lift }, L.mid);
+  for (const x of [-100, 1000, 1160, 1320, 1480, 1640]) {
+    figure(L.mid, fx, { ...CAST.apostle, x, y: 760, s: 0.95, face: x > 800 ? -1 : 1, hair: x % 3 ? 'part' : 'bald', hairColor: [C.hairGrey, C.hairBrown, C.hairGrey][Math.abs(x) % 3], tie: [C.robeBlue, C.brick, C.robeGreen, C.gold][Math.abs(x / 10) % 4 | 0], mood: 'calm', blinkOffset: x / 700 });
+  }
+  const apostle = figure(L.near, fx, { ...CAST.apostle, x: 640, y: 800, s: 1.3, pose: 'rest', mood: 'calm' });
+  const pulpit = el('g', { filter: fx.lift }, L.near);
+  el('path', { d: 'M540,740 L780,740 L760,920 L560,920Z', fill: C.wood }, pulpit);
+  el('rect', { x: 528, y: 728, width: 264, height: 22, fill: C.woodLight }, pulpit);
+  el('rect', { x: 690, y: 712, width: 80, height: 18, fill: C.cream, transform: 'rotate(-5 730 720)' }, pulpit);
+  el('path', { d: 'M600,730 L600,690 Q600,676 616,672', stroke: '#2a2a2a', 'stroke-width': 4, fill: 'none' }, pulpit);
+  return { apostle, cast: [[apostle, '사도', 'apostle']] };
 }
 
 export function fayette(L, fx) {
@@ -219,7 +297,7 @@ export function fayette(L, fx) {
   const man = figure(L.near, fx, { outfit: 'coat1830', coat: '#4a4a3e', hair: 'short', hairColor: C.hairBrown, beard: C.hairBrown, beardStyle: 'short', skin: C.skin1, x: 830, y: 824, s: 1.05, face: -1, blinkOffset: 1 });
   const woman = figure(L.near, fx, { outfit: 'dress', robe: '#5d6b8a', robe2: C.cream, hair: 'bun', hairColor: C.hairBrown, skin: C.skin1, x: 950, y: 826, s: 1, face: -1, mood: 'joy', blinkOffset: 2 });
   N.flowers(L.near, fx, { x: 1150, y: 840, s: 1.2 }); N.flowers(L.near, fx, { x: 420, y: 860, color: C.gold });
-  return { joseph, man, woman, cast: [[joseph, '조셉 스미스', 'josephSmith']] };
+  return { joseph, man, woman, cast: [[joseph, '조셉 스미스']] };
 }
 
 export function today(L, fx) {
@@ -238,5 +316,5 @@ export function today(L, fx) {
     const f = el('circle', { cx: (i * 137) % 1600, cy: (i * 263) % 700, r: 2 + (i % 3) }, snow);
     el('animateTransform', { attributeName: 'transform', type: 'translate', values: `0 0;${(i % 5) * 6 - 12} 200`, dur: `${8 + (i % 5)}s`, repeatCount: 'indefinite', begin: `-${i % 7}s` }, f);
   }
-  return { father, mother, girl, boy, cast: [] };
+  return { father, mother, girl, boy, cast: [[father, '아버지'], [mother, '어머니'], [girl, '딸'], [boy, '아들']] };
 }
