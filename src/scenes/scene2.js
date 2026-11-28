@@ -1,7 +1,7 @@
 // Scene 2 — the Old Testament. Isaiah in Jerusalem gives the sign of Immanuel and the child of
 // Isaiah 9:6; then Micah, on a hill above Bethlehem, names the town as day turns into a long night.
 import { el, op, tf, C } from '../svg.js';
-import { cueTimes, shoot, camAt, poseAt, layer } from './common.js';
+import { cueTimes, shoot, camAt, poseAt, actors } from './common.js';
 import { makeLayers, jerusalem, micahHill } from './sets.js';
 import { seg, smooth } from '../easing.js';
 
@@ -12,6 +12,7 @@ export function build(root, fx) {
   const A = makeLayers(root), a = jerusalem(A, fx);
   const light = el('ellipse', { cx: 700, cy: 300, rx: 520, ry: 380, fill: fx.glow, opacity: 0 }, A.sky);
   const Bl = makeLayers(root), b = micahHill(Bl, fx);
+  const tagsA = actors(fx, a.cast), tagsB = actors(fx, b.cast);
   // night falls on the land too, not only the sky
   const shade = el('rect', { x: -400, y: -400, width: 2400, height: 1700, fill: '#16223a', style: 'mix-blend-mode:multiply', opacity: 0 }, Bl.root);
   Bl.root.insertBefore(shade, Bl.near);
@@ -34,11 +35,13 @@ export function build(root, fx) {
     if (mix < 1) {
       shoot(A, DEPTH, camAt(camA, t));
       poseAt(a.isaiah, isaiahPoses, t);
+      tagsA(t, cue);
       op(light, 0.55 * Math.min(smooth(seg(t, cue[4].start, cue[4].start + 2)), 1 - smooth(seg(t, cue[7].end, cue[7].end + 3))));
     }
     if (mix > 0) {
       shoot(Bl, DEPTH, camAt(camB, t));
       poseAt(b.micah, micahPoses, t);
+      tagsB(t, cue);
       // the long wait: the sun goes down and the night comes over the town
       const dusk = smooth(seg(t, cue[11].end, cue[12].end + 1));
       op(b.night, dusk); op(b.lit, dusk); op(b.town, 1 - dusk); op(shade, 0.5 * dusk);

@@ -219,7 +219,11 @@ export function figure(parent, fx, o) {
     el('circle', { cx: 40, cy: y - 1, r: 8, fill: o.skin }, upper);
     el('circle', { cx: -34, cy: y + 8, r: 8, fill: shade(o.skin, -10) }, upper);
   } else armF = arm(upper, 22, -144, aF, sleeve, o.skin, { len: o.armLen || 66, prop: o.prop });
-  return { g, upper, head, eyes, armF, armB };
+  // where scenes hang a name tag (above the head) and voice marks (in front of the mouth), in parent space
+  const s1 = o.s || 1, face1 = o.face || 1;
+  const top = o.y + s1 * (dy - 160 - (o.turban || o.crown ? 104 : 92) * k);
+  const mouth = [o.x + face1 * s1 * 50 * k, o.y + s1 * (dy - 160 - 20 * k)];
+  return { g, upper, head, eyes, armF, armB, top, mouth, x: o.x, s: s1, face: face1 };
 }
 
 /** A small child: a figure with a bigger head on a shorter body. */

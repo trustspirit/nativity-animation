@@ -2,6 +2,7 @@
 import { SCENES, CUES } from '../script.js';
 import { el, r1, r2, tf, op } from '../svg.js';
 import { POSES, setArms } from '../art/figures.js';
+import { nameTag, voiceMarks } from '../art/tags.js';
 import { seg, smooth, lerp } from '../easing.js';
 
 /**
@@ -12,7 +13,7 @@ import { seg, smooth, lerp } from '../easing.js';
  */
 export function cueTimes(sceneId) {
   const scene = SCENES[sceneId - 1];
-  const times = CUES.filter((c) => c.start >= scene.start && c.start < scene.end).map((c) => ({ start: c.start - scene.start, end: c.end - scene.start }));
+  const times = CUES.filter((c) => c.start >= scene.start && c.start < scene.end).map((c) => ({ start: c.start - scene.start, end: c.end - scene.start, role: c.role }));
   const count = times.length, last = times[count - 1] ?? { start: 0, end: 0 };
   while (times.length < 48) times.push(last);
   times.count = count;
@@ -70,4 +71,36 @@ export function card(parent, { y = 420, size = 76, text, fill = '#fff6dc', weigh
     stroke, 'stroke-width': stroke ? 8 : undefined, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, parent);
   node.textContent = text;
   return node;
+}
+
+/** The role whose subtitle is showing at scene time t, or null between subtitles. */
+export function speakerAt(cues, t) {
+  for (let i = 0; i < cues.count; i++) if (t >= cues[i].start && t < cues[i].end) return cues[i].role;
+  return null;
+}
+
+/**
+ * Name tags and voice marks for a set's characters: list of [figure, label, role?].
+ * Returns update(t, cues): the speaker's tag lifts and turns gold, and sound waves ripple at the mouth.
+ */
+export function actors(fx, list) {
+  const items = list.map(([fig, label, role]) => {
+    const layer = fig.g.parentNode;
+    const tag = nameTag(layer, fx, { x: fig.x, top: fig.top, label, s: fig.s });
+    const voice = role ? voiceMarks(layer, fig) : null;
+    return { tag, voice, role, on: 0 };
+  });
+  return (t, cues) => {
+    // ease each speaker's glow in and out around their lines
+    for (const it of items) {
+      if (!it.role) continue;
+      const near = cues.slice(0, cues.count).filter((c) => c.role === it.role);
+      let level = 0;
+      for (const c of near) level = Math.max(level, Math.min(smooth(seg(t, c.start - 0.3, c.start + 0.2)), 1 - smooth(seg(t, c.end, c.end + 0.5))));
+      op(it.voice, level);
+      const sc = 1 + 0.14 * level, lift = -6 * level * it.tag.k;
+      it.tag.card.setAttribute('transform', `translate(0 ${lift.toFixed(1)}) scale(${sc.toFixed(3)})`);
+      it.tag.body.setAttribute('fill', level > 0.5 ? '#ffe39a' : '#f3ead6');
+    }
+  };
 }

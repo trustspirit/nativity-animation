@@ -35,7 +35,7 @@ export function jerusalem(L, fx) {
   const woman = figure(L.near, fx, { ...CAST.townswoman, x: 940, y: 815, s: 0.95, face: -1, blinkOffset: 1 });
   const boy = child(L.near, fx, { ...CAST.shepherdBoy, x: 1040, y: 820, face: -1, mood: 'awe', blinkOffset: 1.7 });
   N.grass(L.near, fx, { x: 300, y: 820 }); N.grass(L.near, fx, { x: 1300, y: 830, s: 1.2 });
-  return { isaiah, man, woman, boy };
+  return { isaiah, man, woman, boy, cast: [[isaiah, '이사야', 'isaiah']] };
 }
 
 /** A hill above the little town of Bethlehem, from day into night (Micah). */
@@ -58,7 +58,7 @@ export function micahHill(L, fx) {
   const micah = figure(L.near, fx, { ...CAST.micah, x: 360, y: 700, s: 1.15, ...still });
   N.bush(L.near, fx, { x: 120, y: 690, w: 140, color: C.leafDark });
   N.grass(L.near, fx, { x: 560, y: 760, s: 1.3 });
-  return { micah, day, night, sun, town, lit };
+  return { micah, day, night, sun, town, lit, cast: [[micah, '미가', 'micah']] };
 }
 
 export function wilderness(L, fx) {
@@ -73,7 +73,7 @@ export function wilderness(L, fx) {
   const lehi = figure(L.near, fx, { ...CAST.lehi, x: 470, y: 820, s: 1.1, pose: 'open' });
   const nephi = figure(L.near, fx, { ...CAST.nephi, x: 640, y: 820, s: 1.05, face: -1, blinkOffset: 1 });
   const sariah = figure(L.near, fx, { ...CAST.townswoman, x: 750, y: 824, s: 0.95, face: -1, blinkOffset: 2 });
-  return { lehi, nephi, sariah, camel };
+  return { lehi, nephi, sariah, camel, cast: [[lehi, '리하이'], [nephi, '니파이', 'nephi'], [sariah, '사라이아']] };
 }
 
 export function sea(L, fx) {
@@ -85,7 +85,7 @@ export function sea(L, fx) {
   el('animateTransform', { attributeName: 'transform', type: 'rotate', values: '-1.5 800 720;1.5 800 720;-1.5 800 720', dur: '6s', repeatCount: 'indefinite' }, boat);
   for (const [x, y, s] of [[300, 300, 1], [360, 270, 0.8], [1320, 360, 0.9]]) A.bird(L.sky, fx, { x, y, s, color: '#3a4a5a' });
   S.sea(L.near, fx, 780, { color: '#2f5f76', bands: 2 });
-  return { boat };
+  return { boat, cast: [] };
 }
 
 export function shepherdsField(L, fx) {
@@ -101,7 +101,7 @@ export function shepherdsField(L, fx) {
   const old = figure(L.near, fx, { ...CAST.shepherdOld, x: 790, y: 830, s: 1.1, mood: 'awe' });
   const young = figure(L.near, fx, { ...CAST.shepherdYoung, x: 920, y: 836, s: 1.05, mood: 'awe', pose: 'raise1', blinkOffset: 1 });
   const boy = child(L.near, fx, { ...CAST.shepherdBoy, x: 690, y: 840, s: 1.1, mood: 'awe', blinkOffset: 2 });
-  return { angel, old, young, boy };
+  return { angel, old, young, boy, cast: [[angel, '주의 사자', 'angel'], [old, '목자'], [young, '목자'], [boy, '목동']] };
 }
 
 export function signNight(L, fx) {
@@ -117,7 +117,7 @@ export function signNight(L, fx) {
   const woman = figure(L.near, fx, { ...CAST.nephiteWoman, x: 940, y: 834, s: 1, mood: 'awe', blinkOffset: 1.5 });
   const kid = child(L.near, fx, { ...CAST.nephiteWoman, x: 1040, y: 840, s: 1.1, mood: 'joy', pose: 'wave', blinkOffset: 2 });
   const other = figure(L.near, fx, { ...CAST.nephiteMan, x: 400, y: 840, s: 1.05, mood: 'awe', skin: C.skin2, robe: C.robeRed, blinkOffset: 0.4 });
-  return { nephi, man, woman, kid, other };
+  return { nephi, man, woman, kid, other, cast: [[nephi, '니파이']] };
 }
 
 export function fayette(L, fx) {
@@ -132,7 +132,7 @@ export function fayette(L, fx) {
   const man = figure(L.near, fx, { outfit: 'coat1830', coat: '#4a4a3e', hair: 'short', hairColor: C.hairBrown, beard: C.hairBrown, beardStyle: 'short', skin: C.skin1, x: 830, y: 824, s: 1.05, face: -1, blinkOffset: 1 });
   const woman = figure(L.near, fx, { outfit: 'dress', robe: '#5d6b8a', robe2: C.cream, hair: 'bun', hairColor: C.hairBrown, skin: C.skin1, x: 950, y: 826, s: 1, face: -1, mood: 'joy', blinkOffset: 2 });
   N.flowers(L.near, fx, { x: 1150, y: 840, s: 1.2 }); N.flowers(L.near, fx, { x: 420, y: 860, color: C.gold });
-  return { joseph, man, woman };
+  return { joseph, man, woman, cast: [[joseph, '조셉 스미스', 'josephSmith']] };
 }
 
 export function today(L, fx) {
@@ -151,5 +151,5 @@ export function today(L, fx) {
     const f = el('circle', { cx: (i * 137) % 1600, cy: (i * 263) % 700, r: 2 + (i % 3) }, snow);
     el('animateTransform', { attributeName: 'transform', type: 'translate', values: `0 0;${(i % 5) * 6 - 12} 200`, dur: `${8 + (i % 5)}s`, repeatCount: 'indefinite', begin: `-${i % 7}s` }, f);
   }
-  return { father, mother, girl, boy };
+  return { father, mother, girl, boy, cast: [] };
 }
