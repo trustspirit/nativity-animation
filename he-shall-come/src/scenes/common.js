@@ -106,3 +106,9 @@ export function actors(fx, list) {
     }
   };
 }
+
+/** Fade a whole set in or out; fully hidden sets are taken out of rendering. */
+export function show(node, v) {
+  op(node, v);
+  node.style.display = v <= 0.001 ? 'none' : '';
+}

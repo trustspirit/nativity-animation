@@ -2,7 +2,7 @@
 // make(parent) gives { root, sky, far, mid, near }; scenes move the layers with shoot().
 // The gallery draws the same sets, so what is reviewed there is what plays in the film.
 import { el, C } from '../svg.js';
-import { figure, child } from '../art/figures.js';
+import { figure, child, baby } from '../art/figures.js';
 import { CAST } from '../art/cast.js';
 import * as A from '../art/animals.js';
 import * as B from '../art/buildings.js';
@@ -88,20 +88,107 @@ export function sea(L, fx) {
   return { boat, cast: [] };
 }
 
+/** Nazareth in the morning: Mary at her door, and the angel Gabriel in light (shown with `gabrielG`). */
+export function nazareth(L, fx) {
+  S.sky(L.sky, fx, 'dawn');
+  S.cloud(L.sky, fx, 420, 160, 0.9, '#f8ecdc'); S.cloud(L.sky, fx, 1240, 110, 0.7, '#f8ecdc');
+  S.hills(L.far, fx, 520, '#a9a08a', { seed: 41, amp: 50, step: 220, filter: 'far' });
+  for (const [x, w, h] of [[980, 90, 70], [1080, 70, 90], [1170, 100, 66], [1300, 80, 80]]) B.house(L.far, fx, { x, y: 540, w, h, s: 0.7, color: '#d8c4a0', door: false, beams: false });
+  S.hills(L.mid, fx, 640, '#c9b07a', { seed: 42, amp: 24 });
+  N.cypress(L.mid, fx, { x: 1460, y: 680, h: 260 }); N.olive(L.mid, fx, { x: 120, y: 690, s: 0.8, seed: 5 });
+  S.hills(L.near, fx, 760, '#b8955c', { seed: 43, amp: 10 });
+  B.house(L.near, fx, { x: 360, y: 780, w: 260, h: 220, color: C.sandLight });
+  N.flowers(L.near, fx, { x: 560, y: 790 }); N.grass(L.near, fx, { x: 1320, y: 800, s: 1.2 });
+  const mary = figure(L.near, fx, { ...CAST.mary, x: 620, y: 812, s: 1.1, mood: 'awe', ...still });
+  const gabrielG = el('g', {}, L.near);
+  const gabriel = figure(gabrielG, fx, { ...CAST.gabriel, x: 1040, y: 790, s: 1.18, face: -1, pose: 'open', mood: 'calm', blinkOffset: 1.3 });
+  return { mary, gabriel, gabrielG, cast: [[mary, '마리아'], [gabriel, '가브리엘', 'gabriel']] };
+}
+
+/** The road to Bethlehem at dusk; Joseph leads the donkey with Mary on it. Move `travelers`. */
+export function journey(L, fx) {
+  S.sky(L.sky, fx, 'dusk');
+  S.sun(L.sky, fx, 300, 470, 60, '#fbd38a');
+  S.hills(L.far, fx, 500, '#8a7a8a', { seed: 51, amp: 40, step: 260, filter: 'far' });
+  for (const [x, w, h] of [[1180, 80, 70], [1250, 64, 96], [1320, 96, 72], [1410, 70, 84]]) B.house(L.far, fx, { x, y: 510, w, h, s: 0.7, color: '#c8a878', door: false, beams: false });
+  S.hills(L.mid, fx, 620, '#c08a58', { seed: 52, amp: 30 });
+  N.palm(L.mid, fx, { x: 220, y: 660, h: 300, lean: 40, seed: 3 }); N.palm(L.mid, fx, { x: 1500, y: 650, h: 260, lean: -30, seed: 8 });
+  S.hills(L.near, fx, 740, '#a8743f', { seed: 53, amp: 8 });
+  el('path', { d: 'M-500,790 Q600,750 2100,770 L2100,830 Q600,810 -500,850Z', fill: '#c9a06a', filter: fx.far }, L.near);
+  const travelers = el('g', {}, L.near);
+  A.donkey(travelers, fx, { x: 0, y: 800, s: 1.4 });
+  const mary = figure(travelers, fx, { ...CAST.mary, x: -24, y: 700, s: 0.85, kneel: true, mood: 'calm', blinkOffset: 0.8 });
+  const joseph = figure(travelers, fx, { ...CAST.joseph, x: 250, y: 806, s: 1.05, pose: 'hold', staff: true, mood: 'calm', blinkOffset: 1.6 });
+  N.rock(L.near, fx, { x: 1380, y: 830 }); N.grass(L.near, fx, { x: 120, y: 840, s: 1.2 });
+  return { travelers, mary, joseph, cast: [[mary, '마리아'], [joseph, '요셉']] };
+}
+
+/** The stable in Bethlehem under the star: the Child in the manger, Mary, Joseph, the animals, and the shepherds who come (`shepherdsWalk`, then `shepherdsKneel`). */
+export function stableNight(L, fx) {
+  S.sky(L.sky, fx, 'night', { seed: 7, stars: 120 });
+  const star = el('g', {}, L.sky);
+  S.newStar(star, fx, 900, 130, 30);
+  const beam = el('path', { d: 'M880,150 L920,150 L1040,560 L760,560Z', fill: fx.glow, opacity: 0.35 }, L.sky);
+  S.hills(L.far, fx, 520, '#2b3d52', { seed: 71, filter: 'far' });
+  for (const [x, w, h] of [[140, 90, 80], [240, 70, 110], [1340, 110, 80], [1460, 80, 95]]) B.house(L.far, fx, { x, y: 530, w, h, s: 0.75, color: '#4a5a70', lit: true, door: false, beams: false });
+  S.hills(L.mid, fx, 640, '#33485a', { seed: 72, amp: 20 });
+  B.inn(L.mid, fx, { x: 300, y: 690, s: 0.9, color: '#8a8070' });
+  S.hills(L.near, fx, 760, '#3d4a4a', { seed: 73, amp: 6 });
+  el('ellipse', { cx: 900, cy: 700, rx: 420, ry: 260, fill: fx.glow, opacity: 0.8 }, L.near);
+  B.stable(L.near, fx, { x: 900, y: 800, w: 560, manger: false });
+  A.ox(L.near, fx, { x: 1060, y: 780, s: 0.8, face: -1 });
+  A.donkey(L.near, fx, { x: 760, y: 785, s: 0.75 });
+  const joseph = figure(L.near, fx, { ...CAST.joseph, x: 1010, y: 830, s: 1.05, face: -1, staff: true, mood: 'joy', blinkOffset: 1.2 });
+  el('path', { d: 'M820,790 L980,790 L955,840 L845,840Z', fill: C.wood, filter: fx.lift }, L.near);
+  el('path', { d: 'M815,792 Q900,770 985,792 L980,802 L820,802Z', fill: C.straw, filter: fx.lift }, L.near);
+  const infant = baby(L.near, fx, { x: 895, y: 786, s: 0.95 });
+  const mary = figure(L.near, fx, { ...CAST.mary, x: 760, y: 846, s: 1.05, kneel: true, pose: 'hold', mood: 'joy', blinkOffset: 0.4 });
+  const shepherdsWalk = el('g', {}, L.near), shepherdsKneel = el('g', { opacity: 0 }, L.near);
+  const walk = [
+    figure(shepherdsWalk, fx, { ...CAST.shepherdOld, x: 470, y: 850, s: 1.05, mood: 'awe' }),
+    figure(shepherdsWalk, fx, { ...CAST.shepherdYoung, x: 340, y: 856, s: 1, mood: 'joy', blinkOffset: 1 }),
+    child(shepherdsWalk, fx, { ...CAST.shepherdBoy, x: 560, y: 860, s: 1.1, mood: 'joy', blinkOffset: 2 }),
+  ];
+  const kneel = [
+    figure(shepherdsKneel, fx, { ...CAST.shepherdOld, x: 470, y: 850, s: 1.05, kneel: true, pose: 'pray', mood: 'calm' }),
+    figure(shepherdsKneel, fx, { ...CAST.shepherdYoung, x: 340, y: 856, s: 1, kneel: true, pose: 'pray', mood: 'joy' }),
+    child(shepherdsKneel, fx, { ...CAST.shepherdBoy, x: 570, y: 860, s: 1.1, kneel: true, pose: 'pray', mood: 'joy' }),
+  ];
+  A.lamb(shepherdsWalk, fx, { x: 620, y: 866 }); A.lamb(shepherdsKneel, fx, { x: 630, y: 866 });
+  return { star, beam, mary, joseph, infant, shepherdsWalk, shepherdsKneel,
+    cast: [[mary, '마리아'], [joseph, '요셉']],
+    shepherdCast: { walk: [[walk[0], '목자'], [walk[1], '목자'], [walk[2], '목동']], kneel: [[kneel[0], '목자'], [kneel[1], '목자'], [kneel[2], '목동']] } };
+}
+
 export function shepherdsField(L, fx) {
   S.sky(L.sky, fx, 'night', { seed: 4 });
   S.newStar(L.sky, fx, 360, 120, 20);
   S.hills(L.far, fx, 470, '#2b3d52', { seed: 21, filter: 'far' });
   for (const [x, w, h] of [[180, 90, 80], [270, 70, 110], [360, 110, 80], [470, 80, 95]]) B.house(L.far, fx, { x, y: 470, w, h, s: 0.7, color: '#4a5a70', lit: true, door: false, beams: false });
+  // the heavenly host: figures of light across the sky, no wings
+  const host = el('g', {}, L.far);
+  const SPOTS = [[700, 330, 0.5], [860, 280, 0.55], [1020, 250, 0.6], [1380, 260, 0.55], [1520, 320, 0.5], [600, 400, 0.45], [1640, 400, 0.45], [1260, 210, 0.5], [920, 190, 0.45]];
+  const hostFigs = SPOTS.map(([x, y, s], i) => {
+    const g = el('g', {}, host);
+    figure(g, fx, { ...CAST.angel, hair: ['curly', 'short', 'long', 'short'][i % 4], hairColor: [C.hairBrown, C.hair, C.hairBlond, C.hairGrey][i % 4],
+      skin: [C.skin1, C.skin2, C.skin3, C.skin4][i % 4], x, y, s, pose: i % 2 ? 'raise' : 'open', mood: 'joy', face: x > 1120 ? -1 : 1, blinkOffset: i * 0.37 });
+    return { g, x, y: y - 120 * s };
+  });
+  // the glory of the Lord shone round about them: a warm light that spreads from the angel over the field
+  const glory = el('g', { opacity: 0 }, L.root);
+  el('rect', { x: -500, y: -500, width: 2600, height: 1900, fill: '#ffe7a8', opacity: 0.16 }, glory);
+  el('ellipse', { cx: 1120, cy: 460, rx: 760, ry: 560, fill: fx.glow }, glory);
   S.hills(L.mid, fx, 600, '#2f5a5e', { seed: 22, amp: 60 });
-  const angel = figure(L.mid, fx, { ...CAST.angel, x: 1120, y: 560, s: 1.15, pose: 'open', mood: 'joy' });
+  const angelG = el('g', {}, L.mid);
+  const angel = figure(angelG, fx, { ...CAST.angel, x: 1120, y: 560, s: 1.15, face: -1, pose: 'open', mood: 'joy' });
   S.hills(L.near, fx, 720, '#244a55', { seed: 23, amp: 20 });
   for (const [x, y, s, f] of [[250, 760, 1, 1], [380, 790, 0.9, 1], [520, 770, 0.85, -1], [180, 820, 1.1, 1], [640, 810, 0.8, 1]]) A.sheep(L.near, fx, { x, y, s, face: f });
   A.lamb(L.near, fx, { x: 450, y: 830 });
   const old = figure(L.near, fx, { ...CAST.shepherdOld, x: 790, y: 830, s: 1.1, mood: 'awe' });
-  const young = figure(L.near, fx, { ...CAST.shepherdYoung, x: 920, y: 836, s: 1.05, mood: 'awe', pose: 'raise1', blinkOffset: 1 });
+  const young = figure(L.near, fx, { ...CAST.shepherdYoung, x: 920, y: 836, s: 1.05, mood: 'awe', blinkOffset: 1 });
   const boy = child(L.near, fx, { ...CAST.shepherdBoy, x: 690, y: 840, s: 1.1, mood: 'awe', blinkOffset: 2 });
-  return { angel, old, young, boy, cast: [[angel, '주의 사자', 'angel'], [old, '목자'], [young, '목자'], [boy, '목동']] };
+  L.root.appendChild(glory);
+  return { angel, angelG, host, hostFigs, glory, old, young, boy, cast: [[angel, '주의 사자', 'angel'], [old, '목자'], [young, '목자'], [boy, '목동']] };
 }
 
 export function signNight(L, fx) {
