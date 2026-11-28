@@ -8,7 +8,7 @@ import { makeFx } from './art/paper.js';
 import { buildTimebar } from './timebar.js';
 import { builders } from './scenes/index.js';
 import { renderSubtitles, roleLabel } from './subtitles.js';
-import { renderPrint } from './print.js';
+import { scriptHref } from './print.js';
 import { applyReaders, setReaders, saveReaders } from './readers.js';
 import { fetchSharedReaders } from './shared-readers.js';
 import { SOUNDTRACK, TRACKS, musicAt, musicLevel } from './music.js';
@@ -21,13 +21,15 @@ const params = new URLSearchParams(location.search);
 const FADE = 0.6;        // seconds of fade on each side of a scene boundary
 const PRE_ROLL = 2;      // seconds played before a cue when jumping or looping
 
+if (params.get('mode') === 'print') location.replace(scriptHref(params.get('role') || ''));   // old links to the script
+
 const state = {
   t: clamp(parseFloat(params.get('t')) || 0, 0, DURATION),
   playing: false,
   subs: params.get('sub') !== '0',
-  mode: params.get('mode') || 'show',          // show | rehearse | print
+  mode: params.get('mode') === 'rehearse' ? 'rehearse' : 'show',   // show | rehearse
   exporting: params.get('export') === '1',
-  focusRole: '',
+  focusRole: ROLES[params.get('focus')] ? params.get('focus') : '',   // ?focus=<role> from the script page
   loop: null,                                   // {from, to} while looping one cue
 };
 
@@ -114,7 +116,7 @@ function syncMusic() {
   if (!audio) return;
   $('b-music').classList.toggle('on', music.on);
   audio.volume = MUSIC_VOLUME * musicLevel(state.t);   // the choir steps back under every spoken line
-  let shouldPlay = music.on && state.playing && state.mode !== 'print';
+  let shouldPlay = music.on && state.playing;
   if (music.mode === 'file') {
     if (Math.abs(audio.currentTime - state.t) > 0.25) audio.currentTime = Math.min(state.t, audio.duration || state.t);
   } else {
@@ -150,13 +152,11 @@ function play(on = !state.playing) {
 // ---------- modes ----------
 function applyMode() {
   document.body.classList.toggle('rehearse', state.mode === 'rehearse');
-  document.body.classList.toggle('print', state.mode === 'print');
   document.body.classList.toggle('no-subs', !state.subs);
   document.body.classList.toggle('export', state.exporting);
   $('b-subs').classList.toggle('on', state.subs);
   $('b-rehearse').classList.toggle('on', state.mode === 'rehearse');
-  if (state.mode === 'print') { play(false); renderPrint($('print'), () => setMode('show')); }
-  else render(state.t);
+  render(state.t);
 }
 function setMode(mode) { cancelCountdown(); state.mode = mode; state.loop = null; if (mode === 'rehearse') state.subs = true; applyMode(); }
 
@@ -202,13 +202,14 @@ function buildChrome() {
   focus.append(new Option('모든 역할', ''));
   Object.keys(ROLES).filter((k) => k !== 'all').forEach((k) => focus.append(new Option(roleLabel(k), k)));
   // give the keyboard back to the film once a role is picked
+  focus.value = state.focusRole;
   focus.addEventListener('change', () => { state.focusRole = focus.value; focus.blur(); render(state.t); });
 
   $('b-play').addEventListener('click', () => play());
   $('b-music').addEventListener('click', () => { music.on = !music.on; syncMusic(); });
   $('b-subs').addEventListener('click', () => { state.subs = !state.subs; applyMode(); });
   $('b-rehearse').addEventListener('click', () => setMode(state.mode === 'rehearse' ? 'show' : 'rehearse'));
-  $('b-print').addEventListener('click', () => setMode('print'));
+  $('b-print').addEventListener('click', () => { play(false); location.href = scriptHref(state.focusRole); });
   $('b-full').addEventListener('click', fullscreen);
   // touch screens have no keys: the rehearsal panel carries the same actions as buttons
   $('k-prev').addEventListener('click', () => gotoCue(cueStep(state.t, -1, CUES, PRE_ROLL)));
@@ -234,7 +235,7 @@ function showControls() {
 function fullscreen() { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen?.(); }
 
 function onKey(e) {
-  if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || state.mode === 'print') return;
+  if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const actions = {
     ' ': () => play(),

@@ -90,6 +90,12 @@ body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 3
 #print .cue.other .x { font-size: 14px; }
 #print section.reader { break-before: page; }
 #print .toolbar { position: sticky; top: 0; background: #fff; padding: 10px 0; display: flex; gap: 8px; border-bottom: 1px solid #ddd; }
+#print .toolbar .btn { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; color: #111; text-decoration: none; }
+#print .toolbar .pick { font: inherit; padding: 6px 8px; border: 1px solid #111; background: #fff; max-width: 60vw; }
+#print section.reader.alone { break-before: auto; }
+#print .cue .go { display: inline-block; margin-left: 10px; font-family: var(--ui); font-size: 12px; color: #8a3b1e; text-decoration: none; border: 1px solid #c9a58f; padding: 1px 7px; vertical-align: 2px; }
+#print .cue .go:hover { background: #f6ebe3; }
+@media print { #print .cue .go { display: none; } }
 #print .toolbar button { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
 @media print { #print .toolbar { display: none; } body.print #print { padding: 0; max-width: none; } }
 

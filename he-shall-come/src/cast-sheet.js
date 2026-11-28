@@ -16,9 +16,14 @@ let lastScene = 0;
 parts.forEach((p, i) => {
   const tr = document.createElement('tr');
   if (p.scenes[0] !== lastScene) { tr.className = 'scene-start'; lastScene = p.scenes[0]; }
-  tr.innerHTML = `<td class="n">${i + 1}</td><td class="part"><b></b><small></small></td><td class="num">${p.lines}줄</td><td class="num">${p.seconds}초</td><td class="name"><input autocomplete="off"></td>`;
+  tr.innerHTML = `<td class="n">${i + 1}</td><td class="part"><b></b><small></small><a class="lines"></a></td><td class="num">${p.lines}줄</td><td class="num">${p.seconds}초</td><td class="name"><input autocomplete="off"></td>`;
   tr.querySelector('b').textContent = p.label;
   tr.querySelector('small').textContent = p.scenes.map(sceneName).join(' · ');
+  // each part's own script page: only its lines, with links into rehearsal
+  const link = tr.querySelector('a.lines');
+  link.href = `script.html?role=${encodeURIComponent(p.key)}`;
+  link.textContent = '대사 모아 보기 →';
+  link.title = `${p.label} 대사 모아 보기`;
   const input = tr.querySelector('input');
   input.value = names[p.key] || '';
   input.placeholder = '이름';
