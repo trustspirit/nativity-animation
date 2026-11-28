@@ -19,4 +19,4 @@ applyReaders(ROLES);          // names last seen in this browser, until the shar
 draw();
 const shared = fetchSharedReaders().then((names) => { saveReaders(names); setReaders(ROLES, names); }).catch(() => {});
 const recorded = role ? fetchTakes().then((t) => { takes = t; }).catch(() => {}) : Promise.resolve();
-Promise.all([shared, recorded]).then(() => { if (!document.querySelector('.cue.running, .run')) draw(); });
+Promise.all([shared, recorded]).then(() => { if (!document.querySelector('.task.busy')) draw(); });

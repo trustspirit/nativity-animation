@@ -1,18 +1,23 @@
 // Recorded lines. A reader records a line on the script page and sends it to a private Supabase
 // bucket (nativity-takes, created by a migration in the ministering project). The public key may only
 // ADD files there — it cannot list, play back, replace or delete them — and a small table
-// (public.nativity_takes) says which take is the latest for each line, so the page can show progress.
+// (public.nativity_takes) says which take is the latest for each line and part, so the page can show
+// progress. Lines everyone reads together are recorded by each reader under their own part and mixed
+// later, so re-recording one replaces only that reader's voice.
 import { KEY } from './shared-readers.js';
 
 const BASE = 'https://hqpnukjnylvyisrhovoo.supabase.co';
 const BUCKET = 'nativity-takes';
 const FORMATS = [['audio/webm;codecs=opus', 'webm'], ['audio/mp4', 'm4a'], ['audio/ogg;codecs=opus', 'ogg'], ['audio/webm', 'webm']];
 
-/** { cueNumber: { role, path, reader, seconds, updated_at } } for every line that has a take. */
+/** Key of a take: the line and the reader's own part (never 'all'). */
+export const takeKey = (cue, role) => `${cue}:${role}`;
+
+/** { takeKey: { cue, role, path, reader, seconds, updated_at } } for every take. */
 export async function fetchTakes() {
   const res = await fetch(`${BASE}/rest/v1/nativity_takes?select=cue,role,path,reader,seconds,updated_at`, { headers: { apikey: KEY }, cache: 'no-store' });
   if (!res.ok) throw new Error(`takes: ${res.status}`);
-  return Object.fromEntries((await res.json()).map((t) => [t.cue, t]));
+  return Object.fromEntries((await res.json()).map((t) => [takeKey(t.cue, t.role), t]));
 }
 
 /** Send one recorded line; it becomes the line's latest take. Returns the table row. */
