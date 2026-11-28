@@ -6,11 +6,11 @@ export const syllableBudget = 2000;
 
 export const SCENES = [
   { id: 1, key: 'opening', title: '여는 장면', start: 0, end: 40 },
-  { id: 2, key: 'old-testament', title: '구약 — 약속', start: 40, end: 140 },
-  { id: 3, key: 'book-of-mormon', title: '몰몬경 — 바다 건너의 예언', start: 140, end: 340 },
-  { id: 4, key: 'bethlehem', title: '신약 — 베들레헴', start: 340, end: 435 },
+  { id: 2, key: 'old-testament', title: '오래된 약속', start: 40, end: 140 },
+  { id: 3, key: 'book-of-mormon', title: '바다 건너의 예언', start: 140, end: 340 },
+  { id: 4, key: 'bethlehem', title: '베들레헴의 밤', start: 340, end: 435 },
   { id: 5, key: 'same-night', title: '같은 밤, 바다 건너', start: 435, end: 560 },
-  { id: 6, key: 'latter-days', title: '오늘의 증거', start: 560, end: 660 },
+  { id: 6, key: 'latter-days', title: '오늘까지 이어지는 증거', start: 560, end: 660 },
 ];
 
 const role = (label, color) => ({ label, color, reader: '' });

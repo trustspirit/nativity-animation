@@ -41,7 +41,7 @@ export function build(root, fx) {
   world.insertBefore(beam, star);
 
   const title = card(root, { y: 640, size: 96, text: '그가 오시리라', fill: C.cream });
-  const sub = card(root, { y: 712, size: 30, text: '구약 · 몰몬경 · 신약 · 오늘의 증거', fill: C.goldLight, spacing: '0.2em' });
+  const sub = card(root, { y: 712, size: 30, text: '수천 년의 약속, 한 아기의 탄생', fill: C.goldLight, spacing: '0.12em' });
 
   const zoom = 1.9;
   const camKeys = [[0, { x: 0, y: 0, zoom: 1 }], [cue[2].start, { x: 0, y: 0, zoom: 1 }], [cue[2].start + 7, { x: starX - 800, y: starY - 600 - (330 - 600) / zoom, zoom }]];
