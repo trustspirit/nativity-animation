@@ -2,7 +2,7 @@
 import { SCENES, CUES } from '../script.js';
 import { el, r1, r2, tf, op } from '../svg.js';
 import { POSES, setArms } from '../art/figures.js';
-import { nameTag, voiceMarks } from '../art/tags.js';
+import { nameTag, speechBubble } from '../art/tags.js';
 import { seg, smooth, lerp } from '../easing.js';
 
 /**
@@ -81,13 +81,13 @@ export function speakerAt(cues, t) {
 
 /**
  * Name tags and voice marks for a set's characters: list of [figure, label, role?].
- * Returns update(t, cues): the speaker's tag lifts and turns gold, and sound waves ripple at the mouth.
+ * Returns update(t, cues): the speaker's tag lifts and turns gold, and a paper speech bubble pops up by the mouth.
  */
 export function actors(fx, list) {
   const items = list.map(([fig, label, role]) => {
     const layer = fig.g.parentNode;
     const tag = nameTag(layer, fx, { x: fig.x, top: fig.top, label, s: fig.s });
-    const voice = role ? voiceMarks(layer, fig) : null;
+    const voice = role ? speechBubble(layer, fx, fig) : null;
     return { tag, voice, role, on: 0 };
   });
   return (t, cues) => {
@@ -97,7 +97,9 @@ export function actors(fx, list) {
       const near = cues.slice(0, cues.count).filter((c) => c.role === it.role);
       let level = 0;
       for (const c of near) level = Math.max(level, Math.min(smooth(seg(t, c.start - 0.3, c.start + 0.2)), 1 - smooth(seg(t, c.end, c.end + 0.5))));
-      op(it.voice, level);
+      op(it.voice.g, level);
+      const grow = 0.3 + 0.7 * smooth(Math.min(1, level * 1.4));
+      it.voice.pop.setAttribute('transform', `translate(6 -2) scale(${grow.toFixed(3)}) translate(-6 2)`);
       const sc = 1 + 0.14 * level, lift = -6 * level * it.tag.k;
       it.tag.card.setAttribute('transform', `translate(0 ${lift.toFixed(1)}) scale(${sc.toFixed(3)})`);
       it.tag.body.setAttribute('fill', level > 0.5 ? '#ffe39a' : '#f3ead6');

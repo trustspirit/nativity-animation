@@ -19,14 +19,20 @@ export function nameTag(parent, fx, { x, top, label, s = 1 }) {
   return { g, card, body, text, k, w, h };
 }
 
-/** Three curved sound waves in front of the mouth; they ripple outward on the film clock. */
-export function voiceMarks(parent, { mouth, face = 1, s = 1 }) {
-  const k = Math.max(0.8, s);
+/**
+ * A small cut-paper speech bubble beside the mouth with three dots that bob in turn.
+ * Returns { g, pop }: scenes scale `pop` (it grows out of the tail tip) and fade `g` while someone speaks.
+ */
+export function speechBubble(parent, fx, { mouth, face = 1, s = 1 }) {
+  const k = Math.max(0.8, Math.min(1.15, s));
   const g = el('g', { transform: `translate(${mouth[0].toFixed(1)} ${mouth[1].toFixed(1)}) scale(${face * k} ${k})`, opacity: 0 }, parent);
-  [12, 22, 32].forEach((r, i) => {
-    const arc = el('path', { d: `M${r * 0.55},${-r * 0.75} Q${r * 1.15},0 ${r * 0.55},${r * 0.75}`, stroke: C.white, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, g);
-    el('path', { d: arc.getAttribute('d'), stroke: '#2a2018', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', opacity: 0.35 }, g).after(arc);
-    el('animate', { attributeName: 'opacity', values: '0.15;1;0.15', dur: '1.1s', begin: `${(i * 0.22).toFixed(2)}s`, repeatCount: 'indefinite' }, arc);
+  const pop = el('g', {}, g);
+  const paper = el('g', { filter: fx.lift }, pop);
+  // body sits up and forward of the mouth; the tail points back down to it
+  el('path', { d: 'M14,-34 C14,-62 30,-74 62,-74 C94,-74 110,-62 110,-44 C110,-24 94,-14 62,-14 L36,-14 L6,-2 L22,-18 C16,-22 14,-28 14,-34Z', fill: C.cream }, paper);
+  [40, 62, 84].forEach((x, i) => {
+    const dot = el('circle', { cx: x, cy: -44, r: 6, fill: '#7a6a56' }, pop);
+    el('animate', { attributeName: 'cy', values: '-44;-52;-44;-44', keyTimes: '0;0.25;0.5;1', dur: '1.2s', begin: `${(i * 0.18).toFixed(2)}s`, repeatCount: 'indefinite' }, dot);
   });
-  return g;
+  return { g, pop };
 }
