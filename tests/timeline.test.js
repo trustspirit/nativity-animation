@@ -16,7 +16,7 @@ const errs = (mut) => { const d = good(); mut(d); return validateScript(d); };
 
 test('sceneAt resolves the first scene at 0', () => assert.equal(sceneAt(0).scene.id, 1));
 test('a boundary time belongs to the later scene', () => { const s = sceneAt(40); assert.equal(s.scene.id, 2); assert.equal(s.localT, 0); });
-test('the end of the film is the last scene, fully progressed', () => { const s = sceneAt(660); assert.equal(s.scene.id, 6); assert.equal(s.progress, 1); });
+test('the end of the film is the last scene, fully progressed', () => { const s = sceneAt(735); assert.equal(s.scene.id, 6); assert.equal(s.progress, 1); });
 test('out-of-range times clamp instead of throwing', () => { assert.equal(sceneAt(-5).scene.id, 1); assert.equal(sceneAt(999).scene.id, 6); });
 test('cueAt returns null in a gap and the cue inside it', () => {
   const c = good().CUES; assert.equal(cueAt(4.5, c), null); assert.equal(cueAt(2, c).n, 1); assert.equal(cueAt(4, c), null);

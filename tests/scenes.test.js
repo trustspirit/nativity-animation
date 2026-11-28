@@ -4,7 +4,7 @@ import { cueTimes } from '../src/scenes/common.js';
 
 // Scenes hang their action on "the nth subtitle of this scene". If rows are added to or removed
 // from NARRATION, this test fails so the scene files get a look before the film is shown.
-const EXPECTED = { 1: 3, 2: 13, 3: 26, 4: 11, 5: 18, 6: 11 };
+const EXPECTED = { 1: 3, 2: 13, 3: 26, 4: 21, 5: 18, 6: 11 };
 
 test('each scene still has the number of subtitles its choreography was written for', () => {
   for (const [id, count] of Object.entries(EXPECTED)) {

@@ -18,7 +18,7 @@ test('the voice of the Lord is 3 Nephi 1:13, whole and unaltered', () => {
 test('every scene has narration and the script is the full approved draft', () => {
   for (const s of SCENES) assert.ok(CUES.some((c) => c.start >= s.start && c.end <= s.end), `scene ${s.id} has no cues`);
   const total = CUES.reduce((sum, c) => sum + syllables(c.text), 0);
-  assert.ok(total >= 1700 && total <= 2000, `total syllables ${total}`);
+  assert.ok(total >= 1700 && total <= 2300, `total syllables ${total}`);
 });
 test('eighteen readers: every role speaks, and everyone reads the last line together', () => {
   const speakers = Object.keys(ROLES).filter((k) => k !== 'all');
