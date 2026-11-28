@@ -9,8 +9,12 @@ import { buildTimebar } from './timebar.js';
 import { builders } from './scenes/index.js';
 import { renderSubtitles, roleLabel } from './subtitles.js';
 import { renderPrint } from './print.js';
+import { applyReaders } from './readers.js';
 import { SOUNDTRACK, TRACKS, musicAt } from './music.js';
 
+
+// names typed on the cast sheet (cast.html) show in rehearsal mode and on the printed scripts
+applyReaders(ROLES);
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const FADE = 0.6;        // seconds of fade on each side of a scene boundary
