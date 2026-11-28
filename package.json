@@ -8,7 +8,8 @@
     "test": "node --test",
     "export": "node tools/export.mjs",
     "script": "node tools/script-txt.mjs",
-    "publish": "node tools/publish.mjs"
+    "publish": "node tools/publish.mjs",
+    "music": "node tools/music.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

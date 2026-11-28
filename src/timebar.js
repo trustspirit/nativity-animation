@@ -1,6 +1,6 @@
 // The time bar along the bottom of the picture and the place caption in the top corner.
 // Both follow PLACES in the script: from a place's subtitle on, the marker glides to its era.
-import { ERAS, PLACES, CUES } from './script.js';
+import { ERAS, PLACES, CUES, DURATION, FINALE } from './script.js';
 import { el, r1, op, tf, C } from './svg.js';
 import { makeFx } from './art/paper.js';
 import { seg, smooth, lerp } from './easing.js';
@@ -34,7 +34,8 @@ export function buildTimebar(root) {
   let shownCaption = null;
   return function update(t) {
     let i = starts.findLastIndex((s) => t >= s);
-    op(bar, smooth(seg(t, starts[0] - 1, starts[0])));
+    // the bar steps aside for the finale
+    op(bar, Math.min(smooth(seg(t, starts[0] - 1, starts[0])), 1 - smooth(seg(t, DURATION - FINALE, DURATION - FINALE + 1.5))));
     if (i < 0) { op(caption, 0); return; }
     const from = i > 0 ? ERAS[PLACES[i - 1].era][1] : ERAS[PLACES[0].era][1];
     const at = lerp(from, ERAS[PLACES[i].era][1], smooth(seg(t, starts[i], starts[i] + GLIDE)));

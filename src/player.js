@@ -77,7 +77,7 @@ const music = { audio: null, on: true, mode: null, loaded: -1, pending: null };
 function loadMusic() {
   if (state.exporting || !TRACKS.length) return;
   const audio = new Audio();
-  audio.preload = 'auto'; audio.volume = 0.6;
+  audio.preload = 'auto'; audio.volume = 0.4;   // a sung choir sits under the spoken lines
   audio.addEventListener('loadedmetadata', () => {
     if (!music.mode) { music.mode = 'file'; music.audio = audio; $('b-music').hidden = false; }
     if (music.pending !== null) { audio.currentTime = music.pending; music.pending = null; }

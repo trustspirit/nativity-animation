@@ -153,8 +153,12 @@ const SETS = [
   ['베들레헴으로 가는 길 — 요셉과 마리아', Sets.journey],
   ['베들레헴의 마구간 — 구유에 누인 아기', Sets.stableNight],
   ['그리스도 탄생 · 베들레헴 들판 — 목자들에게 나타난 주의 사자', Sets.shepherdsField],
+  ['제이라헤믈라 — 종일 기도하는 니파이', Sets.zarahemla],
   ['같은 밤 · 바다 건너 — 해가 져도 어둡지 않음', Sets.signNight],
+  ['동방 — 별을 따라온 박사들', Sets.magiDesert],
   ['주후 1830년 · 뉴욕 페이에트 — 교회의 조직', Sets.fayette],
+  ['주후 1832년 · 오하이오 하이럼 — 조셉 스미스의 간증', Sets.hiram],
+  ['주후 2000년 — 사도들의 간증', Sets.apostles],
   ['오늘 — 성탄의 저녁, 교회로 가는 가족', Sets.today],
 ];
 for (const [caption, set] of SETS) frame(caption, (svg, fx) => {

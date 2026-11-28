@@ -1,11 +1,17 @@
-// Background music: which recordings, and how they are laid across the film.
-// The recordings are the Church's official accompaniment tracks. They are not kept in git:
-// `npm run music` downloads them to build a soundtrack for exported films, and the web page plays
-// them straight from the Church's own servers. `length` is the music in each file, in seconds,
-// without the silence that follows the last chord.
+// Background music: The Tabernacle Choir at Temple Square, from the Church's music library
+// ("Tabernacle Choir Christmas Music", churchofjesuschrist.org/media/music). Used with the approval
+// given for this ward gathering. The recordings are not kept in git: `npm run music` downloads them
+// to build a soundtrack for exported films, and the web page plays them straight from the Church's
+// own servers. `length` is the music in each file, in seconds, without the silence after the last chord.
 
-// Music is not chosen yet for this film: with no tracks the player stays silent and hides its button.
-export const TRACKS = [];
+export const TRACKS = [
+  { file: 'choir-a-christmas-meditation.mp3', title: 'A Christmas Meditation', length: 266.62,
+    url: 'https://assets.churchofjesuschrist.org/52fb17628eeb11eeb5d2eeeeac1ef13c4a52d47e-256k-en.mp3' },
+  { file: 'choir-oh-come-all-ye-faithful.mp3', title: 'Oh, Come, All Ye Faithful', length: 248.1,
+    url: 'https://assets.churchofjesuschrist.org/4ffbba118eeb11eeb5d2eeeeac1ef13c9ca6d187-256k-en.mp3' },
+  { file: 'choir-joy-to-the-world.mp3', title: 'Joy to the World', length: 169.33,
+    url: 'https://assets.churchofjesuschrist.org/4fff15718eeb11eebd6ceeeeac1eefc30602f94b-256k-en.mp3' },
+];
 
 export const SOUNDTRACK = 'music/soundtrack.m4a';
 const MAX_OVERLAP = 8;   // seconds two pieces may sound together at a join before it turns to mud
