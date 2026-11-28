@@ -70,10 +70,91 @@ export function wilderness(L, fx) {
   N.palm(L.mid, fx, { x: 120, y: 720, h: 420, lean: 70 }); N.palm(L.mid, fx, { x: 1560, y: 690, h: 280, lean: -50, seed: 4 });
   S.hills(L.near, fx, 740, '#b9773f', { seed: 13, amp: 16 });
   const camel = A.camel(L.near, fx, { x: 960, y: 800, s: 1.1, face: -1 });
-  const lehi = figure(L.near, fx, { ...CAST.lehi, x: 470, y: 820, s: 1.1, pose: 'open' });
+  const lehi = figure(L.near, fx, { ...CAST.lehi, x: 470, y: 820, s: 1.1, pose: 'rest' });
   const nephi = figure(L.near, fx, { ...CAST.nephi, x: 640, y: 820, s: 1.05, face: -1, blinkOffset: 1 });
   const sariah = figure(L.near, fx, { ...CAST.townswoman, x: 750, y: 824, s: 0.95, face: -1, blinkOffset: 2 });
   return { lehi, nephi, sariah, camel, cast: [[lehi, '리하이'], [nephi, '니파이', 'nephi'], [sariah, '사라이아']] };
+}
+
+/** Nephi's vision: a mountain at night, the angel of the vision, and a paper window opening onto Nazareth. */
+export function vision(L, fx) {
+  S.sky(L.sky, fx, 'night', { seed: 14, stars: 120 });
+  S.hills(L.far, fx, 560, '#26324a', { seed: 111, amp: 80, step: 300, filter: 'far' });
+  // the window into the vision: Nazareth by day, with Mary (`mary`, then `motherAndChild`)
+  const win = el('g', {}, L.mid);
+  const clip = el('clipPath', { id: 'vision-window' }, win);
+  el('circle', { cx: 1060, cy: 380, r: 250 }, clip);
+  const inside = el('g', { 'clip-path': 'url(#vision-window)' }, win);
+  el('rect', { x: 800, y: 120, width: 520, height: 520, fill: fx.linear([[0, '#bcd6d6'], [1, '#f3e6c4']]) }, inside);
+  S.hills(inside, fx, 470, '#b8a878', { seed: 112, amp: 24 });
+  for (const [x, w, h] of [[900, 90, 70], [990, 70, 90], [1210, 100, 66]]) B.house(inside, fx, { x, y: 480, w, h, s: 0.8, color: '#e0cca6', door: false, beams: false });
+  S.hills(inside, fx, 560, '#c9aa6e', { seed: 113, amp: 10 });
+  const mary = el('g', {}, inside), motherAndChild = el('g', { opacity: 0 }, inside);
+  figure(mary, fx, { ...CAST.mary, x: 1080, y: 610, s: 1, mood: 'calm', blinkOffset: 0.6 });
+  figure(motherAndChild, fx, { ...CAST.mary, x: 1080, y: 610, s: 1, pose: 'hold', baby: true, mood: 'joy', blinkOffset: 0.6 });
+  el('circle', { cx: 1060, cy: 380, r: 250, fill: 'none', stroke: C.cream, 'stroke-width': 18, filter: fx.lift }, win);
+  el('circle', { cx: 1060, cy: 380, r: 300, fill: fx.glow, opacity: 0.35 }, L.sky);
+  el('path', { d: 'M-500,900 L-500,640 Q100,560 420,600 Q640,640 760,900Z', fill: '#3a4660', filter: fx.lift }, L.near);
+  N.rock(L.near, fx, { x: 140, y: 700, w: 120, color: '#2e3a50' });
+  const nephi = figure(L.near, fx, { ...CAST.nephi, x: 300, y: 690, s: 1.1, mood: 'awe' });
+  const angelG = el('g', {}, L.near);
+  const angel = figure(angelG, fx, { ...CAST.gabriel, hair: 'curly', hairColor: C.hairBrown, skin: C.skin2, x: 520, y: 660, s: 1.05, face: -1, pose: 'point', mood: 'calm', blinkOffset: 1.2 });
+  return { win, mary, motherAndChild, nephi, angel, angelG, cast: [[nephi, '니파이'], [angel, '시현의 천사', 'visionAngel']] };
+}
+
+/** King Benjamin on his tower; the people in tents with their doors toward him. */
+export function benjaminTower(L, fx) {
+  S.sky(L.sky, fx, 'day');
+  S.cloud(L.sky, fx, 300, 150, 1); S.cloud(L.sky, fx, 1300, 110, 0.8);
+  S.hills(L.far, fx, 520, '#9cb08a', { seed: 121, filter: 'far' });
+  B.steppedTemple(L.far, fx, { x: 1320, y: 560, s: 0.6 });
+  S.hills(L.mid, fx, 640, '#b8a070', { seed: 122, amp: 20 });
+  for (const [x, y, s, c] of [[180, 700, 0.8, C.robeBrown], [380, 690, 0.7, C.robeOchre], [1180, 690, 0.7, C.robeTeal], [1400, 700, 0.8, C.robeBrown]]) B.tent(L.mid, fx, { x, y, s, color: c });
+  const tower = el('g', { filter: fx.lift }, L.mid);
+  for (const x of [700, 900]) el('rect', { x: x - 10, y: 470, width: 20, height: 260, fill: C.woodDark }, tower);
+  for (const y of [560, 650]) el('path', { d: `M700,${y} L900,${y + 60} L900,${y + 70} L700,${y + 10}Z`, fill: C.wood }, tower);
+  el('rect', { x: 660, y: 456, width: 280, height: 24, fill: C.wood }, tower);
+  el('rect', { x: 660, y: 410, width: 280, height: 10, fill: C.woodLight }, tower);
+  for (let x = 670; x <= 930; x += 52) el('rect', { x, y: 410, width: 8, height: 50, fill: C.woodLight }, tower);
+  const benjamin = figure(L.mid, fx, { ...CAST.benjamin, x: 800, y: 458, s: 0.95, mood: 'calm' });
+  S.hills(L.near, fx, 760, '#a88a58', { seed: 123, amp: 8 });
+  const crowd = [];
+  for (const [x, y, s, o] of [[250, 850, 1, { ...CAST.nephiteMan }], [380, 856, 0.95, { ...CAST.nephiteWoman }], [1180, 852, 1, { ...CAST.townsman, skin: C.skin3 }], [1320, 858, 0.95, { ...CAST.nephiteWoman, robe: C.robePlum }]]) {
+    crowd.push(figure(L.near, fx, { ...o, x, y, s, face: x > 800 ? -1 : 1, mood: 'awe', blinkOffset: x / 400 }));
+  }
+  child(L.near, fx, { ...CAST.shepherdBoy, skin: C.skin3, x: 480, y: 860, s: 1.1, mood: 'joy' });
+  return { benjamin, cast: [[benjamin, '베냐민 왕', 'benjamin']] };
+}
+
+/** Alma teaching the people of Gideon. */
+export function gideon(L, fx) {
+  S.sky(L.sky, fx, 'spring');
+  S.cloud(L.sky, fx, 500, 140, 1.1);
+  S.hills(L.far, fx, 540, '#8fa880', { seed: 131, filter: 'far' });
+  B.thatchHouse(L.mid, fx, { x: 260, y: 650, s: 0.9 }); B.thatchHouse(L.mid, fx, { x: 1300, y: 640, s: 0.8, w: 150 });
+  N.palm(L.mid, fx, { x: 1500, y: 670, h: 300, lean: -40, seed: 6 }); N.bush(L.mid, fx, { x: 480, y: 660, w: 140 });
+  S.hills(L.near, fx, 720, '#c2a070', { seed: 132, amp: 10 });
+  const alma = figure(L.near, fx, { ...CAST.alma, x: 560, y: 830, s: 1.15, pose: 'open', mood: 'calm' });
+  const people = [[800, 840, 1, CAST.nephiteWoman], [930, 846, 1.05, CAST.nephiteMan], [1060, 842, 0.95, { ...CAST.townswoman, skin: C.skin3 }]].map(([x, y, s, o]) =>
+    figure(L.near, fx, { ...o, x, y, s, face: -1, mood: 'awe', blinkOffset: x / 300 }));
+  child(L.near, fx, { ...CAST.nephiteWoman, x: 1160, y: 850, s: 1.1, face: -1, mood: 'joy' });
+  return { alma, people, cast: [[alma, '앨마', 'alma']] };
+}
+
+/** Samuel the Lamanite on the wall of Zarahemla; Nephites below. `glow` and `starSketch` foretell the signs. */
+export function samuelWall(L, fx) {
+  S.sky(L.sky, fx, 'dusk');
+  const glow = el('rect', { x: -500, y: -500, width: 2600, height: 1300, fill: '#ffe2a0', opacity: 0 }, L.sky);
+  const starSketch = el('g', { opacity: 0 }, L.sky);
+  S.newStar(starSketch, fx, 1300, 150, 26);
+  S.hills(L.far, fx, 540, '#7a6070', { seed: 141, filter: 'far' });
+  B.steppedTemple(L.far, fx, { x: 300, y: 580, s: 0.7, color: '#a8805a' });
+  B.cityWall(L.mid, fx, { x: 1050, y: 760, w: 900, h: 220, color: '#a8957a', gate: true });
+  const samuel = figure(L.mid, fx, { ...CAST.samuel, x: 1050, y: 512, s: 0.95, face: -1, pose: 'raise1', mood: 'calm' });
+  S.hills(L.near, fx, 780, '#8a6a4a', { seed: 142, amp: 6 });
+  const crowd = [[260, 850, 1, CAST.nephiteMan], [400, 856, 1, { ...CAST.townsman, skin: C.skin3 }], [540, 852, 0.95, CAST.nephiteWoman], [180, 860, 1.05, { ...CAST.nephiteMan, robe: C.robeRed }]].map(([x, y, s, o], i) =>
+    figure(L.near, fx, { ...o, x, y, s, mood: i % 2 ? 'awe' : 'sorrow', pose: i === 0 ? 'point' : 'rest', blinkOffset: x / 300 }));
+  return { samuel, glow, starSketch, crowd, cast: [[samuel, '사무엘', 'samuel']] };
 }
 
 export function sea(L, fx) {
