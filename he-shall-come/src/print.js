@@ -2,6 +2,7 @@
 // marked; or, with ?role=<key>, only that reader's lines, ready to practise.
 import { CUES, ROLES, SCENES } from './script.js';
 import { seconds } from './timeline.js';
+import { canRecord, microphone, startRecording, uploadTake } from './takes.js';
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
@@ -43,36 +44,99 @@ export function practicePhase(elapsed, duration, lead = 3) {
   return { phase: 'done', count: 0, progress: 1, left: 0 };
 }
 
-// one practice run at a time, right inside the line's row: a countdown, then a bar that runs for
-// exactly as long as the line is on screen in the film
+// One practice run at a time, right inside the line's row: a countdown, then a bar that runs for
+// exactly as long as the line is on screen in the film. With `record`, the microphone records while
+// the bar runs (plus a short tail), then the reader can listen, send it, or try again.
+const TAIL = 0.8;                       // seconds kept after the bar ends, so a last syllable is not cut
 let running = null;
-function practise(row, cue) {
-  const again = running && running.row === row;
+let takes = {};                         // cue number → latest take row, filled by the page
+
+const when = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function showTake(row, cue) {
+  const t = takes[cue.n], mark = row.querySelector('.take');
+  if (!mark) return;
+  mark.textContent = t ? `녹음됨 ✓ ${when(t.updated_at)}${t.reader ? ` · ${t.reader}` : ''}` : '';
+}
+
+async function practise(row, cue, { record = false } = {}) {
+  const again = running && running.row === row && running.record === record;
   if (running) running.stop();
-  if (again) return;                       // pressing the same line again stops it
+  if (again) return;                       // pressing the same button again stops it
   const box = tag('div', 'run'), bar = tag('div', 'bar'), fill = tag('i'), label = tag('span', 'say');
   bar.append(fill); box.append(bar, label);
+  row.querySelector('.run')?.remove();
   row.append(box); row.classList.add('running');
-  const btn = row.querySelector('.go'); btn.textContent = '■ 멈춤';
-  const duration = cue.end - cue.start, t0 = performance.now();
-  let frame = 0;
+  const btn = row.querySelector(record ? '.rec' : '.go'), idle = btn.textContent;
+  btn.textContent = '■ 멈춤';
+  let frame = 0, rec = null, stopped = false;
   const stop = (keep = false) => {
+    stopped = true;
     cancelAnimationFrame(frame);
-    row.classList.remove('running'); btn.textContent = '연습 ▶';
+    if (rec && !keep) rec.stop();          // abandoned take: just throw it away
+    row.classList.remove('running'); btn.textContent = idle;
     if (!keep) box.remove();
     if (running && running.row === row) running = null;
   };
-  running = { row, stop: () => stop() };
+  running = { row, record, stop: () => stop() };
+
+  let stream = null;
+  if (record) {
+    label.textContent = '마이크 확인 중…';
+    try { stream = await microphone(); }
+    catch { label.textContent = '마이크를 쓸 수 없습니다. 브라우저에서 마이크를 허용해 주세요.'; stop(true); return; }
+    if (stopped) return;
+  }
+  const duration = cue.end - cue.start, t0 = performance.now();
   const step = () => {
-    const p = practicePhase((performance.now() - t0) / 1000, duration);
+    const elapsed = (performance.now() - t0) / 1000;
+    const p = practicePhase(elapsed, duration);
     fill.style.width = `${(p.progress * 100).toFixed(1)}%`;
-    box.className = `run ${p.phase}`;
-    if (p.phase === 'ready') label.textContent = `준비… ${p.count}`;
-    else if (p.phase === 'read') label.textContent = `지금 읽으세요 · ${p.left.toFixed(1)}초 남음`;
-    else { label.textContent = `끝 — ${duration.toFixed(1)}초 안에 읽었으면 딱 맞습니다`; stop(true); setTimeout(() => box.isConnected && !row.classList.contains('running') && box.remove(), 2500); return; }
+    box.className = `run ${p.phase}${record ? ' recording' : ''}`;
+    if (p.phase === 'ready') label.textContent = `${record ? '녹음 ' : ''}준비… ${p.count}`;
+    else if (p.phase === 'read') {
+      if (record && !rec) rec = startRecording(stream);
+      label.textContent = `${record ? '● 녹음 중 · ' : '지금 읽으세요 · '}${p.left.toFixed(1)}초 남음`;
+    } else if (record && elapsed < 3 + duration + TAIL) label.textContent = '● 마무리 중…';
+    else {
+      stop(true);
+      if (record) review(row, cue, box, rec);
+      else {
+        label.textContent = `끝 — ${duration.toFixed(1)}초 안에 읽었으면 딱 맞습니다`;
+        setTimeout(() => box.isConnected && !row.classList.contains('running') && box.remove(), 2500);
+      }
+      return;
+    }
     frame = requestAnimationFrame(step);
   };
   step();
+}
+
+/** After a take: listen to it, send it, or record again. */
+async function review(row, cue, box, rec) {
+  const take = await rec.stop();
+  box.replaceChildren();
+  box.className = 'run review';
+  const url = URL.createObjectURL(take.blob);
+  const audio = tag('audio'); audio.controls = true; audio.src = url;
+  const send = tag('button', 'send', '올리기'), redo = tag('button', '', '다시 녹음'), drop = tag('button', '', '취소');
+  const note = tag('span', 'say', '들어 보고 괜찮으면 올려 주세요.');
+  for (const b of [send, redo, drop]) b.type = 'button';
+  box.append(audio, send, redo, drop, note);
+  const close = () => { URL.revokeObjectURL(url); box.remove(); };
+  drop.addEventListener('click', close);
+  redo.addEventListener('click', () => { close(); practise(row, cue, { record: true }); });
+  send.addEventListener('click', async () => {
+    send.disabled = redo.disabled = true; note.textContent = '올리는 중…';
+    try {
+      takes[cue.n] = await uploadTake({ cue: cue.n, role: cue.role, reader: ROLES[cue.role].reader || '', ...take });
+      showTake(row, cue);
+      note.textContent = '올렸습니다. 고맙습니다!';
+      setTimeout(close, 2500);
+    } catch {
+      note.textContent = '올리지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+      send.disabled = redo.disabled = false;
+    }
+  });
 }
 
 function cueRow(cue, { mine = true, practice = '' } = {}) {
@@ -86,8 +150,16 @@ function cueRow(cue, { mine = true, practice = '' } = {}) {
     btn.type = 'button';
     btn.addEventListener('click', () => practise(row, cue));
     text.append(btn);
+    // lines everyone reads together are recorded together on the day, not one by one
+    if (cue.role !== 'all' && canRecord()) {
+      const rec = tag('button', 'rec', '● 녹음');
+      rec.type = 'button';
+      rec.addEventListener('click', () => practise(row, cue, { record: true }));
+      text.append(rec, tag('span', 'take'));
+    }
   }
   row.append(text);
+  if (practice) showTake(row, cue);
   return row;
 }
 
@@ -115,7 +187,8 @@ export const scriptHref = (role = '') => (role ? `script.html?role=${encodeURICo
  * Fill `root` with the script: the whole of it, or only the lines of the reader who has `role`
  * (a role key). Picking another reader goes to that reader's own page address.
  */
-export function renderPrint(root, { role = '' } = {}) {
+export function renderPrint(root, { role = '', takes: known = takes } = {}) {
+  takes = known;
   root.replaceChildren();
   const groups = groupByReader(CUES, ROLES);
   const bar = tag('div', 'toolbar');
@@ -132,7 +205,7 @@ export function renderPrint(root, { role = '' } = {}) {
 
   if (mine) {
     root.append(bar, tag('h1', '', '그가 오시리라 — 내 대사 모아 보기'),
-      tag('p', 'meta', '위에서 다른 역할을 고르거나 ‘전체 대본’으로 돌아갈 수 있습니다. ‘연습 ▶’을 누르면 3초 준비 뒤 그 줄의 시간만큼 막대가 차오릅니다. 막대가 다 차기 전에 읽으면 됩니다. 다시 누르면 멈춥니다.'),
+      tag('p', 'meta', '‘연습 ▶’을 누르면 3초 준비 뒤 그 줄의 시간만큼 막대가 차오릅니다. 막대가 다 차기 전에 읽으면 됩니다. ‘● 녹음’은 같은 방식으로 막대가 차는 동안 녹음하고, 들어 본 뒤 ‘올리기’를 누르면 영상 제작용으로 전달됩니다. 같은 줄을 다시 올리면 마지막에 올린 것이 쓰입니다. 조용한 곳에서, 가능하면 이어폰 마이크로 녹음해 주세요.'),
       readerSection(mine, { practice: true }));
     root.querySelector('section.reader').classList.add('alone');
     return;

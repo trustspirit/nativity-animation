@@ -94,6 +94,15 @@ body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 3
 #print .toolbar .pick { font: inherit; padding: 6px 8px; border: 1px solid #111; background: #fff; max-width: 60vw; }
 #print section.reader.alone { break-before: auto; }
 #print .cue .go { display: inline-block; margin-left: 10px; font-family: var(--ui); font-size: 12px; color: #8a3b1e; background: #fff; border: 1px solid #c9a58f; padding: 1px 7px; vertical-align: 2px; cursor: pointer; }
+#print .cue .rec { display: inline-block; margin-left: 6px; font-family: var(--ui); font-size: 12px; color: #fff; background: #a8492f; border: 1px solid #a8492f; padding: 1px 8px; vertical-align: 2px; cursor: pointer; }
+#print .cue .take { display: inline-block; margin-left: 10px; font-family: var(--ui); font-size: 12px; color: #4f6b35; vertical-align: 2px; }
+#print .cue .run.recording .bar i { background: #c0392b; }
+#print .cue .run.review { flex-wrap: wrap; }
+#print .cue .run.review audio { height: 34px; max-width: 100%; }
+#print .cue .run.review button { font: inherit; font-size: 13px; padding: 4px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
+#print .cue .run.review button.send { background: #111; color: #fff; }
+#print .cue .run.review button:disabled { opacity: .5; cursor: default; }
+@media print { #print .cue .rec, #print .cue .take { display: none; } }
 #print .cue.running { background: #fbf4ec; }
 #print .cue .run { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 4px 0 2px; }
 #print .cue .run .bar { flex: 1; height: 10px; background: #eadfd3; position: relative; overflow: hidden; }
@@ -146,15 +155,24 @@ body.ui:not(.rehearse) #subs { bottom: 14%; }
   body:not(.export) #controls { position: static; order: 3; margin-top: auto; opacity: 1; background: none; font-size: 14px;
     padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
   #progress { height: 22px; } #progress::before, #progress > i { top: 9px; } #marks span { top: 6px; }
+  /* row 1: play and time · row 2: the five buttons in equal widths · then the role picker and scenes */
   #buttons { gap: 6px; }
-  #controls button, #controls select { padding: 10px 12px; min-height: 42px; }
-  #scenes { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(9, 1fr); }
-  #scenes button { min-width: 0; padding: 10px 0; }
+  #controls button, #controls select { font-size: 13px; padding: 6px 4px; min-height: 34px; white-space: nowrap; }
+  #b-play { width: 40px; }
+  #time { flex: 1 1 calc(100% - 52px); min-width: 0; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #b-music, #b-subs, #b-rehearse, #b-print, #b-full { order: 3; flex: 1 1 0; min-width: 0; }
+  #b-focus { order: 4; flex-basis: 100%; padding: 6px 8px; }
+  #scenes { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(6, 1fr); }
+  #scenes button { min-width: 0; padding: 6px 0; }
   #buttons .spacer { display: none; }
-  #time { min-width: 0; flex: 1; }
-  #b-focus { flex-basis: 100%; }
 
   #print .cue { grid-template-columns: 34px 40px 46px 1fr; }
+  #print .toolbar { flex-wrap: wrap; gap: 6px; }
+  #print .toolbar .btn, #print .toolbar button { font-size: 13px; padding: 5px 10px; white-space: nowrap; }
+  #print .toolbar .pick { order: 5; flex: 1 1 100%; max-width: none; font-size: 14px; padding: 6px 8px; }
+  #print h1 { font-size: 20px; }
+  #print .cue .go, #print .cue .rec { font-size: 13px; padding: 5px 12px; margin: 6px 6px 0 0; }
+  #print .cue .take { display: block; margin: 6px 0 0; }
   #print .cue .x { grid-column: 1 / -1; }
   body.print #print { padding: 20px 14px 60px; }
 }

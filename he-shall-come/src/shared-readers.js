@@ -3,7 +3,7 @@
 // The publishable key below is meant to ship in browser code; the table's grants and RLS allow only
 // reading the list and setting a name of at most 30 characters on one of the 18 fixed parts.
 const URL = 'https://hqpnukjnylvyisrhovoo.supabase.co/rest/v1/nativity_readers';
-const KEY = 'sb_publishable__-U_224O8aXWVvL9PE2bag_q8vEMlQ6';
+export const KEY = 'sb_publishable__-U_224O8aXWVvL9PE2bag_q8vEMlQ6';
 const headers = { apikey: KEY, 'Content-Type': 'application/json' };
 
 /** { roleKey: name } from the shared table. Rejects when offline or the server refuses. */
