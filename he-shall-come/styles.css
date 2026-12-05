@@ -239,15 +239,17 @@ body.tasks-mode #print .toolbar .btn, body.tasks-mode #print .toolbar button, bo
   #print .cue.other .x { font-size: 9pt; }
 
   body.tasks-mode { background: #fff; }
-  body.tasks-mode #print { max-width: none; }
-  .tasks-head { padding: 0 0 6px; margin-bottom: 0; border-bottom-width: 1.5px; }
-  .tasks-head .kicker, .tasks-head .help, .tasks-head .count, .task .stage, .task .meta-line .state { display: none; }
-  .tasks-head h1 { font-size: 16pt; margin: 0; }
+  body.print.tasks-mode #print { max-width: none !important; width: auto; }
+  .tasks-head { padding: 0 0 4px; margin-bottom: 0; border-bottom-width: 1.5px; }
+  .tasks-head .kicker, .tasks-head .help, .tasks-head .count, .task .stage, .task .meta-line .state, .task .prev.own { display: none !important; }
+  .tasks-head h1 { font-size: 15pt; margin: 0; }
   .tasks { gap: 0; padding: 0; }
-  .task, .task.next, .task.done, .task.busy { background: none; border: 0; border-bottom: 1px solid #ccc; box-shadow: none; padding: 6px 0; break-inside: avoid; }
-  .task .meta-line { font-size: 8.5pt; }
-  .task .prev, .task.done .prev { display: block; margin: 2px 0 0; font-size: 8.5pt; color: #999; }
-  .task .words, .task.done .words { font-size: 13pt; line-height: 1.4; color: #111; margin: 3px 0 0; }
+  .task, .task.next, .task.done, .task.busy { display: grid; grid-template-columns: 92px 1fr; grid-template-areas: "p p" "m w" "s w"; grid-template-rows: auto auto 1fr; column-gap: 10px; align-items: start;
+    background: none; border: 0; border-bottom: 1px solid #ccc; box-shadow: none; padding: 4px 0; break-inside: avoid; }
+  .task .meta-line { grid-area: m; flex-wrap: wrap; gap: 0 5px; font-size: 8pt; line-height: 1.3; padding-top: 3px; }
+  .task .meta-line .badge { font-size: 7pt; padding: 0 3px; margin-top: 1px; }
+  .task .prev, .task.done .prev { grid-area: p; display: block; margin: 0 0 1px; font-size: 8pt; line-height: 1.3; color: #999; }
+  .task .words, .task.done .words { grid-area: w; font-size: 11.5pt; line-height: 1.32; color: #111; margin: 0; }
   .task .words span.lit { color: inherit; }
-  .task .src, .task.done .src { display: block; font-size: 8pt; margin: 0; }
+  .task .src, .task.done .src { grid-area: s; display: block; font-size: 7pt; line-height: 1.25; margin: 1px 0 0; color: #888; }
 }

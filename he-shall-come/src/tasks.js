@@ -9,6 +9,9 @@ import { canRecord, microphone, startRecording, uploadTake, takeKey } from './ta
 const LEAD = 3;          // countdown seconds
 const TAIL = 0.8;        // seconds still recorded after the words have all coloured in
 const FILL = 0.9;        // the words are all coloured at 90% of the line's time, leaving a breath
+/** Seconds the microphone records before the words start (phones take a moment to start recording,
+ * which would clip the first syllable). Every take begins with exactly this much; cut it when mixing. */
+export const PREROLL = 0.4;
 
 /**
  * Where a run stands `elapsed` seconds after pressing: a `lead`-second countdown ("ready", `count`
@@ -62,6 +65,8 @@ function karaoke(text) {
 
 let takes = {};
 let running = null;       // the card that is counting, reading or recording
+let unsent = 0;           // takes recorded but not sent yet: leaving the page would lose them
+if (typeof window !== 'undefined') window.addEventListener('beforeunload', (e) => { if (unsent > 0 || running?.mic) { e.preventDefault(); e.returnValue = ''; } });
 const lastTake = {};      // take key → this session's sent recording, to listen back to
 
 /** Fill `root` with the to-do page for `group` (from groupByReader). `bar` is the page's toolbar. */
@@ -109,7 +114,7 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
     meta.append(tag('span', 'n', `#${cue.n}`), tag('span', 'd', `${seconds(cue)} 동안`), tag('span', 'state'));
     const before = CUES[CUES.indexOf(cue) - 1];
     if (before) {
-      const prev = tag('p', 'prev');
+      const prev = tag('p', partOf(before) === partOf(cue) || (before.role !== 'all' && group.keys.includes(before.role)) ? 'prev own' : 'prev');
       prev.append(tag('b', '', `앞 줄 · ${roleName(before.role)}`), ` ${before.text.replace('\n', ' ')}`);
       el.append(meta, prev);
     } else el.append(meta);
@@ -163,7 +168,7 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
         el.classList.remove('busy', 'reading', 'recording');
         if (!keep) { words.paint(0); stage.replaceChildren(); refresh(); }
       };
-      running = { stop: () => finish(false) };
+      running = { stop: () => finish(false), mic: withMic };
       let stream = null;
       if (withMic) {
         say.textContent = '마이크 확인 중…';
@@ -177,9 +182,9 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
         const elapsed = (performance.now() - t0) / 1000, p = practicePhase(elapsed, duration);
         fill.style.width = `${(p.progress * 100).toFixed(1)}%`;
         words.paint(p.progress);
+        if (withMic && !rec && elapsed >= LEAD - PREROLL) rec = startRecording(stream);
         if (p.phase === 'ready') { say.replaceChildren(tag('b', 'count', String(p.count)), withMic ? ' 녹음 준비' : ' 준비'); }
         else if (p.phase === 'read') {
-          if (withMic && !rec) rec = startRecording(stream);
           el.classList.add('reading'); if (withMic) el.classList.add('recording');
           say.textContent = `${withMic ? '● 녹음 중' : '읽으세요'} · ${p.left.toFixed(1)}초`;
         } else if (withMic && elapsed < LEAD + duration + TAIL) say.textContent = '● 마무리 중…';
@@ -196,6 +201,9 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
 
     async function review(rec) {
       const take = await rec.stop();
+      unsent++;
+      let pending = true;
+      const settle = () => { if (pending) { pending = false; unsent--; } };
       const url = URL.createObjectURL(take.blob);
       const audio = tag('audio'); audio.controls = true; audio.src = url;
       const note = tag('p', 'say', '들어 보고 괜찮으면 보내 주세요.');
@@ -208,6 +216,7 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
           takes[keyOf(cue)] = await uploadTake({ cue: cue.n, role: part, reader: ROLES[part].reader || '', ...take });
           if (lastTake[keyOf(cue)]) URL.revokeObjectURL(lastTake[keyOf(cue)]);
           lastTake[keyOf(cue)] = url;
+          settle();
           el.classList.remove('busy'); words.paint(0); stage.replaceChildren();
           refresh({ scroll: true });
         } catch {
@@ -215,8 +224,8 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
           send.disabled = redo.disabled = false;
         }
       });
-      const redo = button('ghost', '다시 녹음', () => { URL.revokeObjectURL(url); el.classList.remove('busy'); words.paint(0); run(true); });
-      const drop = button('ghost', '취소', () => { URL.revokeObjectURL(url); el.classList.remove('busy'); words.paint(0); stage.replaceChildren(); refresh(); });
+      const redo = button('ghost', '다시 녹음', () => { settle(); URL.revokeObjectURL(url); el.classList.remove('busy'); words.paint(0); run(true); });
+      const drop = button('ghost', '취소', () => { settle(); URL.revokeObjectURL(url); el.classList.remove('busy'); words.paint(0); stage.replaceChildren(); refresh(); });
       acts.replaceChildren(send, redo, drop);
     }
     return card;
