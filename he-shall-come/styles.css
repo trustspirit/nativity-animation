@@ -74,9 +74,9 @@ body.export #screen { position: absolute; inset: 0; }
 /* print view */
 #print { display: none; }
 html:has(body.print) { height: auto; overflow: visible; }
-body.print { height: auto; overflow: visible; background: #fff; color: #111; display: block; }
+body.print { place-items: normal; justify-items: normal; height: auto; overflow: visible; background: #fff; color: #111; display: block; }
 body.print #stage { display: none; }
-body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
+body.print #print { display: block; justify-self: stretch; width: auto; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
 #print h1 { font-family: 'Gowun Batang', serif; font-size: 26px; margin: 0 0 4px; }
 #print h2 { font-family: 'Gowun Batang', serif; font-size: 19px; margin: 34px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #111; }
 #print .meta { color: #666; font-size: 13px; }
