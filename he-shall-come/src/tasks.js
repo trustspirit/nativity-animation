@@ -4,7 +4,7 @@
 // sends it. Sent lines fold away as done and the next line to record comes forward.
 import { CUES, ROLES } from './script.js';
 import { seconds } from './timeline.js';
-import { canRecord, microphone, startRecording, uploadTake, takeKey } from './takes.js';
+import { canRecord, microphone, startRecording, uploadTake, takeKey, takeUrl } from './takes.js';
 
 const LEAD = 3;          // countdown seconds
 const TAIL = 0.8;        // seconds still recorded after the words have all coloured in
@@ -129,7 +129,16 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
     const drawActs = () => {
       acts.replaceChildren();
       if (state === 'done') {
-        if (lastTake[keyOf(cue)]) acts.append(button('ghost', '▶ 들어 보기', () => new Audio(lastTake[keyOf(cue)]).play()));
+        const sent = takes[keyOf(cue)];
+        if (lastTake[keyOf(cue)] || sent) {
+          const listen = button('ghost', '▶ 들어 보기', async () => {
+            listen.disabled = true;
+            try { await new Audio(lastTake[keyOf(cue)] || await takeUrl(sent)).play(); }
+            catch { listen.textContent = '불러오지 못함'; }
+            listen.disabled = false;
+          });
+          acts.append(listen);
+        }
         if (record) acts.append(button('ghost', '다시 녹음', () => run(true)));
         acts.append(button('ghost', '연습', () => run(false)));
       } else {

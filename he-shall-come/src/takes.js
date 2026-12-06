@@ -33,6 +33,14 @@ export async function uploadTake({ cue, role, reader = '', blob, ext, seconds })
   return row;
 }
 
+/**
+ * A part's lines with the take sent for each (or null), in script order. Lines read together count
+ * for the part only when `shared` is true (the first part of the person who records them).
+ */
+export function partTakes(cues, role, takes, { shared = true } = {}) {
+  return cues.filter((c) => c.role === role || (shared && c.role === 'all')).map((cue) => ({ cue, take: takes[takeKey(cue.n, role)] || null }));
+}
+
 let micStream = null;
 /** The microphone (asked once per page). Rejects if the reader says no or there is no microphone. */
 export async function microphone() {
@@ -57,3 +65,16 @@ export function startRecording(stream) {
 }
 
 export const canRecord = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+const played = new Map();   // path → blob URL, so a take is downloaded once per page
+/** A playable address for a sent take (fetched with the public key, which may read but not change takes). */
+export async function takeUrl(take) {
+  if (!played.has(take.path)) {
+    played.set(take.path, (async () => {
+      const res = await fetch(`${BASE}/storage/v1/object/${BUCKET}/${take.path}`, { headers: { apikey: KEY } });
+      if (!res.ok) throw new Error(`play: ${res.status}`);
+      return URL.createObjectURL(await res.blob());
+    })().catch((e) => { played.delete(take.path); throw e; }));
+  }
+  return played.get(take.path);
+}

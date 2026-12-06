@@ -26,7 +26,15 @@ td.n { width: 32px; color: var(--soft); font-variant-numeric: tabular-nums; }
 td.part b { font-family: 'Gowun Batang', serif; font-size: 17px; }
 td.part small { display: block; color: var(--soft); font-size: 12.5px; margin-top: 2px; }
 td.part a.lines { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--brick); text-decoration: none; border-bottom: 1px solid currentColor; }
-@media print { td.part a.lines { display: none; } }
+td.part .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+td.part .takes:empty { display: none; }
+td.part .takes .tally { font-size: 12px; color: #4f6b35; margin-right: 4px; font-variant-numeric: tabular-nums; }
+td.part .takes button { font: inherit; font-size: 12px; line-height: 1; min-width: 30px; padding: 5px 6px; border: 1px solid #4f6b35; background: transparent; color: #4f6b35; cursor: pointer; font-variant-numeric: tabular-nums; }
+td.part .takes button.shared { border-style: dashed; }
+td.part .takes button:disabled { border-color: var(--line); color: #c4b59a; cursor: default; }
+td.part .takes button.all { border-color: var(--ink); color: var(--ink); padding: 5px 9px; }
+td.part .takes button.on { background: var(--brick); border-color: var(--brick); color: #fff; }
+@media print { td.part a.lines, td.part .takes { display: none; } }
 td.num { width: 74px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
 td.name { width: 34%; }
 tr.scene-start td { border-top: 1px solid var(--ink); }
@@ -72,6 +80,7 @@ input::placeholder { color: #c4b59a; }
   <ul class="notes">
     <li>한 사람이 여러 배역을 맡아도 됩니다. 같은 이름을 적으면 대본 인쇄에서 한 사람 분량으로 합쳐집니다.</li>
     <li>장면이 서로 다른 배역끼리 묶으면 겹치지 않습니다. 예: 미가 + 박사, 시현의 천사 + 가브리엘, 앨마 + 조셉 스미스.</li>
+    <li>녹음을 보낸 배역에는 줄 번호 단추가 생깁니다. 초록 번호를 누르면 그 줄을, ‘이어 듣기’를 누르면 그 배역의 녹음을 차례로 들을 수 있습니다(점선은 다 함께 읽는 줄).</li>
     <li>이 배역표는 링크를 가진 모든 사람이 함께 씁니다. 적은 이름은 바로 저장되어 다른 사람 화면에도 몇 초 안에 나타나고, 영상의 녹음 연습 모드와 배역별 대본 인쇄에도 표시됩니다.</li>
   </ul>
   <div class="actions">
