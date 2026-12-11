@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그가 오시리라</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+  <div id="screen">
+    <svg id="film" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><g id="scene"></g><g id="timebar"></g></svg>
+    <div id="vignette"></div>
+    <div id="paper"></div>
+    <div id="grain"></div>
+    <div id="fade"></div>
+    <div id="countdown"></div>
+  </div>
+
+  <div id="subs">
+    <div id="sub-role"></div>
+    <div id="sub-line"></div>
+  </div>
+
+  <aside id="rehearsal">
+    <div id="re-now"><span id="re-num"></span><span id="re-role"></span><span id="re-warn">본문 확인 필요</span></div>
+    <div id="re-bar"><i></i></div>
+    <div id="re-next"></div>
+    <div id="re-keys">
+      <button id="k-prev" title="이전 자막 (↑)">◀ 이전</button>
+      <button id="k-loop" title="지금 자막 반복 (L)">반복</button>
+      <button id="k-next" title="다음 자막 (↓)">다음 ▶</button>
+      <button id="k-group" title="함께 녹음 (G)">함께 녹음</button>
+    </div>
+    <div id="re-help">↑↓ 자막 이동 · L 반복 · G 함께 녹음 · C 자막 · M 음악 · R 닫기</div>
+  </aside>
+
+  <nav id="controls">
+    <div id="progress"><i></i><div id="marks"></div></div>
+    <div id="buttons">
+      <button id="b-play" title="재생/일시정지 (Space)">▶</button>
+      <span id="time">0:00 / 10:00</span>
+      <span id="scenes"></span>
+      <span class="spacer"></span>
+      <select id="b-focus" title="강조할 역할"></select>
+      <button id="b-music" title="배경 음악 (M)" hidden>음악</button>
+      <button id="b-subs" title="자막 (C)">자막</button>
+      <button id="b-rehearse" title="녹음 연습 (R)">녹음 연습</button>
+      <button id="b-print" title="낭독 대본 (별도 페이지)">대본</button>
+      <button id="b-full" title="전체 화면 (F)">전체 화면</button>
+    </div>
+  </nav>
+</div>
+
+<script type="module" src="src/player.js"></script>
+</body>
+</html>
