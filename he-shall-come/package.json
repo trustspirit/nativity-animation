@@ -1,5 +1,5 @@
 {
-  "name": "nativity-timeline",
+  "name": "he-shall-come",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,10 +8,10 @@
     "test": "node --test",
     "export": "node tools/export.mjs",
     "script": "node tools/script-txt.mjs",
-    "publish": "node tools/publish.mjs",
     "music": "node tools/music.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1"
-  }
+  },
+  "description": "그가 오시리라 — 종이 오리기 성탄 영상 (독립 프로젝트, 루트의 그림자극과 코드를 공유하지 않음)"
 }

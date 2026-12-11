@@ -9,7 +9,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
 
 /** Start serving the project folder. Resolves with { server, port, url }. */
-export function startServer(port = 5173) {
+export function startServer(port = 5181) {
   const server = createServer(async (req, res) => {
     let path;
     try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
@@ -37,6 +37,6 @@ export function startServer(port = 5173) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { url } = await startServer(Number(process.env.PORT) || 5173);
+  const { url } = await startServer(Number(process.env.PORT) || 5181);
   console.log(`그가 오시리라 — ${url} 에서 열어 주세요 (끝내려면 Ctrl+C)`);
 }
