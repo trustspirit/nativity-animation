@@ -1,12 +1,11 @@
 // Recorded lines. A reader records a line on the script page and sends it to a private Supabase
-// bucket (nativity-takes, created by a migration in the ministering project). The public key may only
+// bucket (nativity-takes, in the ministering project — see supabase.js). The public key may only
 // ADD files there — it cannot list, play back, replace or delete them — and a small table
 // (public.nativity_takes) says which take is the latest for each line and part, so the page can show
 // progress. Lines everyone reads together are recorded by each reader under their own part and mixed
 // later, so re-recording one replaces only that reader's voice.
-import { KEY } from './shared-readers.js';
+import { SUPABASE_URL as BASE, KEY } from './supabase.js';
 
-const BASE = 'https://hqpnukjnylvyisrhovoo.supabase.co';
 const BUCKET = 'nativity-takes';
 const FORMATS = [['audio/webm;codecs=opus', 'webm'], ['audio/mp4', 'm4a'], ['audio/ogg;codecs=opus', 'ogg'], ['audio/webm', 'webm']];
 

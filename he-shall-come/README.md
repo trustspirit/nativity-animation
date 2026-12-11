@@ -9,6 +9,19 @@
 > GitHub Pages로 공개되므로(빌드·복사 단계 없음) 커밋·푸시하면 곧 https://trustspirit.github.io/nativity-animation/he-shall-come/ 에 반영됩니다.
 > 공개 저장소이므로 `music/`(합창단 음원)과 `docs/`(초안·참고 자료)는 커밋하지 않습니다(`.gitignore`).
 
+## 배포와 데이터베이스
+
+- **페이지:** `nativity-animation` 저장소(master)에 커밋·푸시하면 GitHub Pages가 이 폴더를 그대로 공개합니다.
+  푸시 전에 이 폴더에서 `npm test` 를 통과시킵니다.
+- **데이터베이스: 별도 Supabase 프로젝트가 없습니다. ministering 프로젝트(`hqpnukjnylvyisrhovoo`)를 함께 씁니다.**
+  주소와 공개 키는 `src/supabase.js` 한 곳에만 있습니다. 새 프로젝트를 만들거나 주소를 바꾸지 마세요.
+  - 테이블·버킷·권한은 ministering 저장소의 `supabase/migrations/*nativity*.sql` 이 만듭니다.
+    DB를 바꿀 때는 그 저장소에서 `supabase migration new` → `supabase db push` 로 배포합니다.
+  - `nativity_readers`(배역표 이름), `nativity_takes`(줄·배역별 최신 녹음), 저장소 버킷 `nativity-takes`(녹음 파일:
+    추가와 재생만 가능, 덮어쓰기·삭제 불가)
+  - 브라우저 코드에는 공개(publishable) 키만 둡니다. service_role·secret 키는 절대 넣지 않습니다.
+  - 실제 낭독자의 녹음이 들어 있으므로, 시험 후 정리할 때는 시험이 만든 파일·행만 경로로 골라 지웁니다.
+
 ## 보기
 
 ```bash
