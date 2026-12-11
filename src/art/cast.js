@@ -7,6 +7,10 @@ export const CAST = {
   micah: { robe: C.robeOchre, robe2: C.brickDark, cloth: C.robeBrown, band: C.ochre, beard: C.hairBrown, skin: C.skin2 },
   // Book of Mormon
   lehi: { robe: C.robeTeal, robe2: C.cream, cloth: C.cream, band: C.robeTeal, beard: C.hairGrey, beardStyle: 'long', skin: C.skin1 },
+  // Nephi's brothers: Laman and Lemuel (older, often murmuring), Sam (who stood with Nephi)
+  laman: { robe: C.robeRed, robe2: C.sand, cloth: C.robeBrown, band: C.brickDark, beard: C.hair, skin: C.skin2 },
+  lemuel: { robe: C.robeOchre, robe2: C.cream, hair: 'short', hairColor: C.hair, beard: C.hair, beardStyle: 'short', skin: C.skin2 },
+  sam: { robe: C.robeBlue, robe2: C.sand, hair: 'curly', hairColor: C.hairBrown, beard: C.hairBrown, beardStyle: 'short', skin: C.skin1 },
   nephi: { robe: C.robeGreen, robe2: C.sand, hair: 'short', hairColor: C.hairBrown, beard: C.hairBrown, beardStyle: 'short', skin: C.skin1 },
   benjamin: { robe: C.robeRed, robe2: C.gold, sash: C.gold, hem: C.gold, hair: 'bald', hairColor: C.hairGrey, beard: C.hairGrey, beardStyle: 'long', crown: true, skin: C.skin1 },
   alma: { robe: C.robeBlue, robe2: C.cream, cloak: C.cream, hair: 'short', hairColor: C.hair, beard: C.hair, skin: C.skin2 },

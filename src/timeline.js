@@ -87,3 +87,6 @@ const stamp = (s) => {
 export const toSrt = (cues) => cues.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n');
 
 export { DURATION };
+
+/** How long a line has on screen, which is how long the reading should take: "6.5초". */
+export const seconds = (cue) => `${(Math.round((cue.end - cue.start) * 10) / 10).toFixed(1)}초`;

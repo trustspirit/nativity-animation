@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutTracks } from '../src/music.js';
+import { layoutTracks, duckWindows, musicLevel, DUCK } from '../src/music.js';
+import { CUES } from '../src/script.js';
 
 test('whole tracks are laid end to end so the last one finishes exactly with the film', () => {
   const plan = layoutTracks([151.9, 150.44, 131.63, 173.95], 600);
@@ -54,4 +55,20 @@ test('in the pause between two pieces nothing plays, and the next piece is named
   const pause = PLAN.starts[0] + TRACKS[0].length + 0.5;
   assert.deepEqual(musicAt(pause), { index: -1, offset: 0, next: 1 });
   assert.equal(musicAt(0).next, 0);
+});
+
+test('the music dips under every spoken line and comes back in the pauses', () => {
+  const w = duckWindows();
+  for (const c of CUES) assert.equal(musicLevel((c.start + c.end) / 2, w), DUCK.level);
+  assert.equal(musicLevel(0, w), 1);                       // before anyone speaks
+  // a long pause between lines lets the choir come back up fully
+  const gaps = w.slice(1).map(([from], i) => [w[i][1], from]).filter(([a, b]) => b - a > DUCK.release + DUCK.attack + 0.5);
+  assert.ok(gaps.length > 0);
+  for (const [a, b] of gaps) assert.equal(musicLevel((a + DUCK.release + b - DUCK.attack) / 2, w), 1);
+});
+test('lines close together share one dip instead of bobbing in the breaths between them', () => {
+  const w = duckWindows([{ start: 1, end: 3 }, { start: 4, end: 6 }, { start: 12, end: 14 }]);
+  assert.deepEqual(w, [[1, 6], [12, 14]]);
+  assert.equal(musicLevel(3.5, w), DUCK.level);
+  assert.ok(musicLevel(0.8, w) < 1 && musicLevel(0.8, w) > DUCK.level);   // easing in just before a line
 });

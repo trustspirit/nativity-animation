@@ -69,11 +69,15 @@ export function wilderness(L, fx) {
   B.tent(L.mid, fx, { x: 1240, y: 690, s: 1.2 }); B.tent(L.mid, fx, { x: 1440, y: 660, s: 0.8, color: C.robeOchre });
   N.palm(L.mid, fx, { x: 120, y: 720, h: 420, lean: 70 }); N.palm(L.mid, fx, { x: 1560, y: 690, h: 280, lean: -50, seed: 4 });
   S.hills(L.near, fx, 740, '#b9773f', { seed: 13, amp: 16 });
-  const camel = A.camel(L.near, fx, { x: 960, y: 800, s: 1.1, face: -1 });
-  const lehi = figure(L.near, fx, { ...CAST.lehi, x: 470, y: 820, s: 1.1, pose: 'rest' });
-  const nephi = figure(L.near, fx, { ...CAST.nephi, x: 640, y: 820, s: 1.05, face: -1, blinkOffset: 1 });
-  const sariah = figure(L.near, fx, { ...CAST.townswoman, x: 750, y: 824, s: 0.95, face: -1, blinkOffset: 2 });
-  return { lehi, nephi, sariah, camel, cast: [[lehi, '리하이'], [nephi, '니파이', 'nephi'], [sariah, '사라이아']] };
+  const camel = A.camel(L.near, fx, { x: 1180, y: 800, s: 1.1, face: -1 });
+  // Laman and Lemuel a little apart by the camel, half turned away; Sam beside Nephi
+  const laman = figure(L.near, fx, { ...CAST.laman, x: 1000, y: 816, s: 1.05, face: 1, pose: 'rest', blinkOffset: 0.4 });
+  const lemuel = figure(L.near, fx, { ...CAST.lemuel, x: 1100, y: 822, s: 1.0, face: -1, pose: 'rest', blinkOffset: 1.7 });
+  const lehi = figure(L.near, fx, { ...CAST.lehi, x: 400, y: 820, s: 1.1, pose: 'rest' });
+  const sariah = figure(L.near, fx, { ...CAST.townswoman, x: 290, y: 824, s: 0.95, blinkOffset: 2 });
+  const nephi = figure(L.near, fx, { ...CAST.nephi, x: 590, y: 820, s: 1.05, face: -1, blinkOffset: 1 });
+  const sam = figure(L.near, fx, { ...CAST.sam, x: 730, y: 822, s: 1.0, face: -1, blinkOffset: 2.6 });
+  return { lehi, nephi, sariah, sam, laman, lemuel, camel, cast: [[sariah, '새라이아'], [lehi, '리하이'], [nephi, '니파이', 'nephi'], [sam, '샘'], [laman, '레이맨'], [lemuel, '레뮤엘']] };
 }
 
 /** Nephi's vision: a mountain at night, the angel of the vision, and a paper window opening onto Nazareth. */

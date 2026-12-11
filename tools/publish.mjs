@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const target = resolve(ROOT, process.argv[2] ?? '../nativity-animation/he-shall-come');
-const FILES = ['index.html', 'gallery.html', 'cast.html', 'styles.css', 'fonts', 'src'];
+const FILES = ['index.html', 'gallery.html', 'cast.html', 'script.html', 'styles.css', 'fonts', 'src'];
 
 await rm(target, { recursive: true, force: true });
 await mkdir(target, { recursive: true });

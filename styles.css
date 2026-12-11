@@ -73,13 +73,15 @@ body.export #screen { position: absolute; inset: 0; }
 
 /* print view */
 #print { display: none; }
-body.print { overflow: auto; background: #fff; color: #111; display: block; }
+html:has(body.print) { height: auto; overflow: visible; }
+body.print { place-items: normal; justify-items: normal; height: auto; overflow: visible; background: #fff; color: #111; display: block; }
 body.print #stage { display: none; }
-body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
+body.print #print { display: block; justify-self: stretch; width: auto; max-width: 760px; margin: 0 auto; padding: 32px 24px 80px; font-family: var(--ui); line-height: 1.6; }
 #print h1 { font-family: 'Gowun Batang', serif; font-size: 26px; margin: 0 0 4px; }
 #print h2 { font-family: 'Gowun Batang', serif; font-size: 19px; margin: 34px 0 8px; padding-bottom: 6px; border-bottom: 2px solid #111; }
 #print .meta { color: #666; font-size: 13px; }
-#print .cue { display: grid; grid-template-columns: 40px 44px minmax(70px, 118px) 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ddd; font-size: 15px; break-inside: avoid; }
+#print .cue { display: grid; grid-template-columns: 40px 44px 50px minmax(70px, 118px) 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid #ddd; font-size: 15px; break-inside: avoid; }
+#print .cue .d { color: #8a3b1e; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 2px; }
 #print .cue .n, #print .cue .t { color: #777; font-variant-numeric: tabular-nums; font-size: 13px; padding-top: 2px; }
 #print .cue .r { font-weight: 600; }
 #print .cue .x { white-space: pre-line; font-family: 'Gowun Dodum', sans-serif; font-size: 17px; }
@@ -89,8 +91,11 @@ body.print #print { display: block; max-width: 760px; margin: 0 auto; padding: 3
 #print .cue.other .x { font-size: 14px; }
 #print section.reader { break-before: page; }
 #print .toolbar { position: sticky; top: 0; background: #fff; padding: 10px 0; display: flex; gap: 8px; border-bottom: 1px solid #ddd; }
+#print .toolbar .btn { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; color: #111; text-decoration: none; }
+#print .toolbar .pick { font: inherit; padding: 6px 8px; border: 1px solid #111; background: #fff; max-width: 60vw; }
+#print section.reader.alone { break-before: auto; }
 #print .toolbar button { font: inherit; padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; }
-@media print { #print .toolbar { display: none; } body.print #print { padding: 0; max-width: none; } }
+@media print { html, body.print { height: auto !important; overflow: visible !important; } #print .toolbar { display: none; } body.print #print { padding: 0; max-width: none; } }
 
 /* in rehearsal the control bar stays up, so lift the subtitle clear of it */
 body.rehearse #subs { bottom: 14%; }
@@ -132,15 +137,126 @@ body.ui:not(.rehearse) #subs { bottom: 14%; }
   body:not(.export) #controls { position: static; order: 3; margin-top: auto; opacity: 1; background: none; font-size: 14px;
     padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); }
   #progress { height: 22px; } #progress::before, #progress > i { top: 9px; } #marks span { top: 6px; }
+  /* row 1: play and time · row 2: the five buttons in equal widths · then the role picker and scenes */
   #buttons { gap: 6px; }
-  #controls button, #controls select { padding: 10px 12px; min-height: 42px; }
-  #scenes { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(9, 1fr); }
-  #scenes button { min-width: 0; padding: 10px 0; }
+  #controls button, #controls select { font-size: 13px; padding: 6px 4px; min-height: 34px; white-space: nowrap; }
+  #b-play { width: 40px; }
+  #time { flex: 1 1 calc(100% - 52px); min-width: 0; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+  #b-music, #b-subs, #b-rehearse, #b-print, #b-full { order: 3; flex: 1 1 0; min-width: 0; }
+  #b-focus { order: 4; flex-basis: 100%; padding: 6px 8px; }
+  #scenes { order: 5; flex-basis: 100%; display: grid; grid-template-columns: repeat(6, 1fr); }
+  #scenes button { min-width: 0; padding: 6px 0; }
   #buttons .spacer { display: none; }
-  #time { min-width: 0; flex: 1; }
-  #b-focus { flex-basis: 100%; }
 
-  #print .cue { grid-template-columns: 34px 40px 1fr; }
+  #print .cue { grid-template-columns: 34px 40px 46px 1fr; }
+  #print .toolbar { flex-wrap: wrap; gap: 6px; }
+  #print .toolbar .btn, #print .toolbar button { font-size: 13px; padding: 5px 10px; white-space: nowrap; }
+  #print .toolbar .pick { order: 5; flex: 1 1 100%; max-width: none; font-size: 14px; padding: 6px 8px; }
+  #print h1 { font-size: 20px; }
   #print .cue .x { grid-column: 1 / -1; }
   body.print #print { padding: 20px 14px 60px; }
+}
+
+/* ---------- one reader's recording to-do list (script.html?role=…) ---------- */
+body.tasks-mode { background: #f7f2e8; }
+body.tasks-mode #print { max-width: 640px; }
+.tasks-head { padding: 22px 0 14px; border-bottom: 2px solid #1f1a14; margin-bottom: 8px; }
+.tasks-head .kicker { margin: 0; font-size: 12px; letter-spacing: .14em; color: #8a7a64; }
+.tasks-head h1 { margin: 4px 0 10px; font-size: 28px; }
+.tasks-head .count { margin: 0 0 10px; font-size: 15px; color: #4a3f33; }
+.tasks-head .count b { font-family: 'Gowun Batang', serif; font-size: 26px; color: #a8492f; margin-right: 2px; }
+.tasks-head .help { margin: 12px 0 0; font-size: 13px; line-height: 1.65; color: #6b5e4c; }
+.meter { display: flex; gap: 3px; }
+.meter .seg { flex: 1; height: 12px; min-width: 0; padding: 0; border: 1px solid #c9b99c; background: #fffdf8; cursor: pointer; }
+.meter .seg.shared { border-style: dashed; }
+.meter .seg.done { background: #4f6b35; border-color: #4f6b35; }
+.meter .seg.next { border: 2px solid #a8492f; }
+
+.tasks { display: flex; flex-direction: column; gap: 12px; padding: 10px 0 60px; }
+.task { background: #fffdf8; border: 1px solid #e0d4bd; padding: 14px 16px 14px; transition: background .2s, border-color .2s, opacity .2s; }
+.task .meta-line { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; color: #8a7a64; font-variant-numeric: tabular-nums; }
+.task .meta-line .d { color: #a8492f; font-weight: 600; }
+.task .meta-line .badge { border: 1px solid #c9a24a; color: #8a6a1e; padding: 0 6px; font-size: 11.5px; }
+.task .meta-line .state { margin-left: auto; font-weight: 600; }
+.task .prev { margin: 8px 0 0; font-size: 13px; color: #9a8c76; line-height: 1.5; }
+.task .prev b { font-weight: 600; margin-right: 4px; }
+.task .words { margin: 10px 0 2px; font-family: 'Gowun Dodum', sans-serif; font-size: 22px; line-height: 1.55; color: #2a231b; word-break: keep-all; }
+.task .words span { transition: color .08s; }
+.task .words span.lit { color: #a8492f; }
+.task.recording .words span.lit { color: #c0392b; }
+.task .src { margin: 2px 0 0; font-size: 12px; color: #8a7a64; }
+.task .stage:empty { display: none; }
+.task .stage { margin-top: 12px; }
+.task .stage .bar { height: 6px; background: #eadfd3; position: relative; overflow: hidden; }
+.task .stage .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: #a8492f; }
+.task.recording .stage .bar i { background: #c0392b; }
+.task .stage .say { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: #a8492f; font-variant-numeric: tabular-nums; }
+.task .stage .say.warn { color: #b3261e; font-weight: 400; }
+.task .stage .say .count { font-family: 'Gowun Batang', serif; font-size: 30px; margin-right: 4px; vertical-align: -3px; }
+.task .stage audio { width: 100%; height: 40px; }
+.task .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.task .acts button { font: inherit; font-size: 14px; min-height: 40px; padding: 0 16px; border: 1.5px solid #1f1a14; background: transparent; color: #1f1a14; cursor: pointer; }
+.task .acts button.primary { background: #a8492f; border-color: #a8492f; color: #fff; font-weight: 600; }
+.task .acts button:disabled { opacity: .5; cursor: default; }
+
+.task.next { border: 2px solid #a8492f; box-shadow: 0 10px 24px -18px rgba(120, 50, 20, .55); }
+.task.next .state { color: #a8492f; }
+.task.busy { border: 2px solid #a8492f; background: #fff; }
+.task.done { background: #f1eee4; border-color: #e3dccb; padding: 10px 16px; }
+.task.done .state { color: #4f6b35; }
+.task.done .prev, .task.done .src { display: none; }
+.task.done .words { font-size: 15px; color: #8a7f6e; margin: 4px 0 0; }
+.task.done .acts { margin-top: 8px; }
+.task.done .acts button { min-height: 32px; font-size: 13px; padding: 0 12px; border-width: 1px; border-color: #b6aa94; color: #5d5243; }
+
+@media (max-width: 640px) {
+  .tasks-head h1 { font-size: 24px; }
+  .task { padding: 12px 14px; }
+  .task .words { font-size: 21px; }
+  .task .acts button { flex: 1 1 auto; min-height: 46px; font-size: 15px; }
+  .task.done .acts button { flex: 0 0 auto; }
+}
+@media print { body.tasks-mode .acts, body.tasks-mode .meter { display: none; } }
+body.tasks-mode #print .toolbar { position: static; background: transparent; border-bottom: 0; padding-top: 4px; }
+body.tasks-mode #print .toolbar .btn, body.tasks-mode #print .toolbar button, body.tasks-mode #print .toolbar .pick { background: transparent; }
+@media (max-width: 640px) {
+  body.tasks-mode #print .toolbar .btn, body.tasks-mode #print .toolbar button { font-size: 12.5px; padding: 4px 9px; }
+  body.tasks-mode #print .toolbar .pick { font-size: 13px; padding: 5px 6px; }
+  .tasks-head { padding-top: 12px; }
+}
+
+/* ---------- compact print: both the whole script and one reader's page ---------- */
+@media print {
+  @page { size: A4; margin: 12mm 14mm; }
+  body.print #print { font-size: 10.5pt; line-height: 1.4; padding: 0 !important; }
+  #print h1 { font-size: 17pt; }
+  #print h2 { font-size: 12.5pt; margin: 14px 0 4px; padding-bottom: 3px; border-bottom-width: 1.5px; }
+  #print .meta { font-size: 8.5pt; margin: 2px 0 6px; }
+  #print .cue { grid-template-columns: 26px 32px 34px 92px 1fr; gap: 6px; padding: 3px 0; font-size: 9.5pt; }
+  #print .cue .n, #print .cue .t, #print .cue .d { font-size: 8.5pt; padding-top: 1px; }
+  #print .cue .x { grid-column: auto; font-size: 11pt; line-height: 1.35; }
+  #print .cue .s { font-size: 7.5pt; }
+  #print .cue.other .x { font-size: 9pt; }
+  /* one reader's pages in the whole script: must each fit on one sheet */
+  #print section.reader .cue { padding: 2px 0; }
+  #print section.reader .cue .x { font-size: 10.5pt; line-height: 1.28; }
+  #print section.reader .cue.other { padding: 1px 0; border-bottom-color: #eee; }
+  #print section.reader .cue.other .x { font-size: 8pt; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #print section.reader .cue.other .s { display: none; }
+  #print section.reader .cue.other .n, #print section.reader .cue.other .t, #print section.reader .cue.other .d, #print section.reader .cue.other .r { font-size: 7.5pt; }
+
+  body.tasks-mode { background: #fff; }
+  body.print.tasks-mode #print { max-width: none !important; width: auto; }
+  .tasks-head { padding: 0 0 4px; margin-bottom: 0; border-bottom-width: 1.5px; }
+  .tasks-head .kicker, .tasks-head .help, .tasks-head .count, .task .stage, .task .meta-line .state, .task .prev.own { display: none !important; }
+  .tasks-head h1 { font-size: 15pt; margin: 0; }
+  .tasks { gap: 0; padding: 0; }
+  .task, .task.next, .task.done, .task.busy { display: grid; grid-template-columns: 92px 1fr; grid-template-areas: "p p" "m w" "s w"; grid-template-rows: auto auto 1fr; column-gap: 10px; align-items: start;
+    background: none; border: 0; border-bottom: 1px solid #ccc; box-shadow: none; padding: 3px 0; break-inside: avoid; }
+  .task .meta-line { grid-area: m; flex-wrap: wrap; gap: 0 5px; font-size: 8pt; line-height: 1.3; padding-top: 3px; }
+  .task .meta-line .badge { font-size: 7pt; padding: 0 3px; margin-top: 1px; }
+  .task .prev, .task.done .prev { grid-area: p; display: block; margin: 0 0 1px; font-size: 8pt; line-height: 1.3; color: #999; }
+  .task .words, .task.done .words { grid-area: w; font-size: 11.5pt; line-height: 1.32; color: #111; margin: 0; }
+  .task .words span.lit { color: inherit; }
+  .task .src, .task.done .src { grid-area: s; display: block; font-size: 7pt; line-height: 1.25; margin: 1px 0 0; color: #888; }
 }

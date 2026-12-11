@@ -8,6 +8,11 @@ export function loadReaders() {
 export function saveReaders(names) {
   try { localStorage.setItem(KEY, JSON.stringify(names)); } catch { /* private window: names live only on this page */ }
 }
+/** Replace every part's reader with the shared list (a part missing from it has no reader yet). */
+export function setReaders(roles, names) {
+  for (const key of Object.keys(roles)) if (key !== 'all') roles[key].reader = (names[key] || '').trim();
+}
+
 /** Put saved names into ROLES (a role keeps its own name in script.js when none is saved). */
 export function applyReaders(roles, names = loadReaders()) {
   for (const [key, name] of Object.entries(names)) if (roles[key] && typeof name === 'string' && name.trim()) roles[key].reader = name.trim();

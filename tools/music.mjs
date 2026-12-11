@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TRACKS, SOUNDTRACK, LEAD, TRAIL, layoutTracks } from '../src/music.js';
+import { TRACKS, SOUNDTRACK, LEAD, TRAIL, layoutTracks, musicLevel, DUCK } from '../src/music.js';
 import { DURATION } from '../src/script.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -75,11 +75,26 @@ async function build() {
   TRACKS.forEach((t, i) => console.log(`  ${clock(starts[i])}–${clock(starts[i] + durations[i])}  ${t.title}`));
 }
 
+/** ffmpeg commands that follow musicLevel(): the volume at every tenth of a second where it changes. */
+function duckCommands(volume) {
+  const lines = [];
+  let prev = null;
+  for (let i = 0; i <= DURATION * 10; i++) {
+    const t = i / 10, v = +(volume * musicLevel(t)).toFixed(3);
+    if (v !== prev) lines.push(`${t.toFixed(1)} volume volume ${v};`);
+    prev = v;
+  }
+  return lines.join('\n') + '\n';
+}
+
 async function mux(video, volume) {
   const source = resolve(ROOT, video), target = source.replace(/\.mp4$/, '-music.mp4');
+  // the choir dips under every spoken line, exactly as on the web page
+  const cmds = resolve(ROOT, 'music/duck.cmd');
+  await writeFile(cmds, duckCommands(volume));
   await run('ffmpeg', ['-loglevel', 'error', '-y', '-i', source, '-i', resolve(ROOT, SOUNDTRACK), '-map', '0:v', '-map', '1:a',
-    '-c:v', 'copy', '-filter:a', `volume=${volume}`, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', target]);
-  console.log(`음악을 입힌 영상: ${target} (음량 ${volume})`);
+    '-c:v', 'copy', '-filter:a', `asendcmd=f=${cmds},volume=${volume}:eval=frame`, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', target]);
+  console.log(`음악을 입힌 영상: ${target} (음량 ${volume}, 대사 동안 ${Math.round(DUCK.level * 100)}%로 낮춤)`);
 }
 
 const args = process.argv.slice(2);
