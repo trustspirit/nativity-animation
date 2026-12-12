@@ -59,6 +59,12 @@ function readerSection(group) {
   return page;
 }
 
+/**
+ * The lines everyone reads together, as one "reader": the whole group records each of them at once on
+ * script.html?role=all, kept under the part 'all' (each reader's own takes of them stay as they are).
+ */
+export const togetherGroup = (cues) => ({ reader: '전원', roles: ['전원'], keys: ['all'], cues: cues.filter((c) => c.role === 'all') });
+
 /** Address of the script page, whole (no role) or for one reader. */
 export const scriptHref = (role = '') => (role ? `script.html?role=${encodeURIComponent(role)}` : 'script.html');
 
@@ -76,7 +82,9 @@ export function renderPrint(root, { role = '', takes = {} } = {}) {
   const pick = tag('select', 'pick');
   pick.append(new Option('전체 대본', ''));
   for (const g of groups) pick.append(new Option(`${groupTitle(g)} · ${g.cues.filter((c) => c.role !== 'all').length}줄`, g.keys[0]));
-  const mine = groups.find((g) => g.keys.includes(role));
+  const together = togetherGroup(CUES);
+  pick.append(new Option(`전원 다 함께 녹음 · ${together.cues.length}줄`, 'all'));
+  const mine = role === 'all' ? together : groups.find((g) => g.keys.includes(role));
   pick.value = mine ? mine.keys[0] : '';
   pick.addEventListener('change', () => { location.href = scriptHref(pick.value); });
   bar.append(back, cast, pick, print);

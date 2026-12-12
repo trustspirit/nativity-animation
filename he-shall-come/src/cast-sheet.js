@@ -46,6 +46,11 @@ parts.forEach((p, i) => {
 const lines = everyone.map((c) => `「${c.text.replace('\n', ' ')}」`).join(', ');
 $('everyone').innerHTML = `<b>전원 낭독</b> — 모든 낭독자가 함께 읽는 대사 ${everyone.length}줄 (장면 ${[...new Set(everyone.map((c) => SCENES.find((s) => c.start >= s.start && c.start < s.end).id))].join(', ')}): <span></span>`;
 $('everyone').querySelector('span').textContent = lines;
+const togetherLink = document.createElement('a');
+togetherLink.className = 'lines'; togetherLink.href = 'script.html?role=all'; togetherLink.textContent = '다 함께 녹음하기 →';
+const togetherBox = document.createElement('div');
+togetherBox.className = 'takes';
+$('everyone').append(document.createElement('br'), togetherLink, togetherBox);
 
 let note = '';
 function update() {
@@ -109,41 +114,44 @@ async function play(key, queue) {
   }
   if (playing && playing.key === key) stopPlaying();
 }
+/** Fill `box` with a part's recorded lines: a tally, "play all", and one button per line. */
+function drawBox(box, key, label, list) {
+  const sent = list.filter((x) => x.take);
+  box.replaceChildren();
+  if (!sent.length) return;
+  const head = document.createElement('span');
+  head.className = 'tally';
+  head.textContent = `녹음 ${sent.length}/${list.length}`;
+  box.append(head);
+  const all = document.createElement('button');
+  all.type = 'button'; all.className = 'all'; all.dataset.play = `${key}:*`;
+  all.textContent = '▶ 이어 듣기';
+  all.title = `${label} 녹음 모두 듣기`;
+  all.addEventListener('click', () => {
+    if (playing && playing.key === key) return stopPlaying();
+    play(key, sent.map((x) => ({ id: `${key}:${x.cue.n}`, take: x.take })));
+  });
+  box.append(all);
+  for (const x of list) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.play = `${key}:${x.cue.n}`;
+    b.textContent = `${x.cue.n}`;
+    b.title = `#${x.cue.n} ${x.cue.text.replace('\n', ' ')}${x.take ? '' : ' (아직 녹음 안 됨)'}`;
+    if (!x.take) b.disabled = true;
+    else b.addEventListener('click', () => {
+      if (playing && playing.now === b.dataset.play) return stopPlaying();
+      play(`${key}#${x.cue.n}`, [{ id: b.dataset.play, take: x.take }]);
+    });
+    if (x.cue.role === 'all' && key !== 'all') b.classList.add('shared');
+    box.append(b);
+  }
+}
 function drawTakes() {
   // lines read together are recorded once per person, under the first part they hold
   const firstParts = new Set(groupByReader(CUES, ROLES_WITH_NAMES()).map((g) => g.keys[0]));
-  for (const p of parts) {
-    const box = takeBoxes.get(p.key), list = partTakes(CUES, p.key, takes, { shared: firstParts.has(p.key) });
-    const sent = list.filter((x) => x.take);
-    box.replaceChildren();
-    if (!sent.length) continue;
-    const head = document.createElement('span');
-    head.className = 'tally';
-    head.textContent = `녹음 ${sent.length}/${list.length}`;
-    box.append(head);
-    const all = document.createElement('button');
-    all.type = 'button'; all.className = 'all'; all.dataset.play = `${p.key}:*`;
-    all.textContent = '▶ 이어 듣기';
-    all.title = `${p.label} 녹음 모두 듣기`;
-    all.addEventListener('click', () => {
-      if (playing && playing.key === p.key) return stopPlaying();
-      play(p.key, sent.map((x) => ({ id: `${p.key}:${x.cue.n}`, take: x.take })));
-    });
-    box.append(all);
-    for (const x of list) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.play = `${p.key}:${x.cue.n}`;
-      b.textContent = `${x.cue.n}`;
-      b.title = `#${x.cue.n} ${x.cue.text.replace('\n', ' ')}${x.take ? '' : ' (아직 녹음 안 됨)'}`;
-      if (!x.take) b.disabled = true;
-      else b.addEventListener('click', () => {
-        if (playing && playing.now === b.dataset.play) return stopPlaying();
-        play(`${p.key}#${x.cue.n}`, [{ id: b.dataset.play, take: x.take }]);
-      });
-      if (x.cue.role === 'all') b.classList.add('shared');
-      box.append(b);
-    }
-  }
+  for (const p of parts) drawBox(takeBoxes.get(p.key), p.key, p.label, partTakes(CUES, p.key, takes, { shared: firstParts.has(p.key) }));
+  // the same lines recorded by the whole group at once (script.html?role=all)
+  drawBox(togetherBox, 'all', '전원', partTakes(CUES, 'all', takes));
   paintPlaying();
 }
 const ROLES_WITH_NAMES = () => Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, { ...r, reader: names[k] || '' }]));

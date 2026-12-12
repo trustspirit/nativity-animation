@@ -77,12 +77,16 @@ export function renderTasks(root, { group, takes: known = {}, bar }) {
   const own = group.cues, mine = group.keys[0];
   const partOf = (cue) => (cue.role === 'all' ? mine : cue.role);
   const keyOf = (cue) => takeKey(cue.n, partOf(cue));
-  const reader = group.reader, title = group.roles.includes(reader) ? reader : `${reader} · ${group.roles.join(', ')}`;
+  const together = mine === 'all';
+  document.body.classList.toggle('together', together);   // read off a big screen by the whole group
+  const reader = group.reader, title = together ? '전원 · 다 함께' : group.roles.includes(reader) ? reader : `${reader} · ${group.roles.join(', ')}`;
 
   const head = tag('header', 'tasks-head');
-  head.append(tag('p', 'kicker', '그가 오시리라 · 내 대사 녹음'), tag('h1', '', title));
+  head.append(tag('p', 'kicker', together ? '그가 오시리라 · 함께 읽는 대사 녹음' : '그가 오시리라 · 내 대사 녹음'), tag('h1', '', title));
   const count = tag('p', 'count'), meter = tag('div', 'meter'), help = tag('p', 'help');
-  help.textContent = canRecord()
+  help.textContent = canRecord() && together
+    ? '모든 낭독자가 큰 화면 앞에 모여 컴퓨터 한 대로 함께 녹음하는 페이지입니다. ‘● 녹음’을 누르면 3·2·1 뒤에 글자가 영상 속도에 맞춰 칠해집니다. 칠해지는 글자에 맞춰 다 같이 읽으세요. 들어 보고 ‘보내기’를 누르면 한 줄이 끝납니다. 마이크는 모두의 가운데에 두세요.'
+    : canRecord()
     ? '‘● 녹음’을 누르면 3·2·1 뒤에 글자가 영상 속도에 맞춰 칠해집니다. 칠해지는 글자를 따라 읽으세요. 녹음이 끝나면 들어 보고 ‘보내기’를 누르면 한 줄이 끝납니다. ‘다 함께’ 줄도 각자 녹음하면 나중에 모든 목소리를 겹쳐 넣습니다. 조용한 곳에서, 이어폰 마이크가 있으면 더 좋습니다.'
     : '이 브라우저에서는 녹음을 할 수 없습니다. ‘연습’으로 속도를 익히고, 녹음은 휴대폰의 크롬·사파리에서 해 주세요.';
   head.append(count, meter, help);

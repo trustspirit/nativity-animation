@@ -216,6 +216,22 @@ body.tasks-mode #print { max-width: 640px; }
   .task .acts button { flex: 1 1 auto; min-height: 46px; font-size: 15px; }
   .task.done .acts button { flex: 0 0 auto; }
 }
+/* The group page (script.html?role=all) is read off a large desktop screen from across the room. */
+body.tasks-mode.together #print { max-width: 1400px; }
+body.together .tasks-head h1 { font-size: 40px; }
+body.together .tasks-head .count { font-size: 18px; }
+body.together .tasks-head .help { font-size: 15px; max-width: 70ch; }
+body.together .task { padding: 22px 28px; }
+body.together .task .meta-line { font-size: 15px; }
+body.together .task .prev { font-size: 18px; }
+body.together .task .words { font-size: clamp(30px, 3.4vw, 54px); line-height: 1.5; }
+body.together .task.next .words, body.together .task.busy .words { font-size: clamp(30px, 5.6vw, 96px); line-height: 1.35; margin: 18px 0 8px; }
+body.together .task.done .words { font-size: 18px; margin: 4px 0 0; }
+body.together .task .stage .bar { height: 12px; }
+body.together .task .stage .say { font-size: 22px; }
+body.together .task .stage .say .count { font-size: 64px; vertical-align: -10px; }
+body.together .task .acts button { min-height: 52px; font-size: 18px; padding: 0 24px; }
+body.together .task.done .acts button { min-height: 36px; font-size: 14px; }
 @media print { body.tasks-mode .acts, body.tasks-mode .meter { display: none; } }
 body.tasks-mode #print .toolbar { position: static; background: transparent; border-bottom: 0; padding-top: 4px; }
 body.tasks-mode #print .toolbar .btn, body.tasks-mode #print .toolbar button, body.tasks-mode #print .toolbar .pick { background: transparent; }

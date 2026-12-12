@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupByReader } from '../src/print.js';
+import { groupByReader, togetherGroup } from '../src/print.js';
+import { CUES } from '../src/script.js';
+import { partTakes } from '../src/takes.js';
 import { practicePhase, litLetters, taskState } from '../src/tasks.js';
 
 const roles = {
@@ -69,4 +71,11 @@ test('partTakes lists a part\'s lines with their takes; shared lines only for th
   const mine = partTakes(cues, 'micah', takes);
   assert.deepEqual(mine.map((x) => [x.cue.n, x.take && x.take.path]), [[1, 'a'], [3, 'b'], [4, null]]);
   assert.deepEqual(partTakes(cues, 'micah', takes, { shared: false }).map((x) => x.cue.n), [1, 4]);
+});
+
+test('togetherGroup: only the lines read together, recorded under the part all', () => {
+  const g = togetherGroup(CUES);
+  assert.deepEqual(g.keys, ['all']);
+  assert.ok(g.cues.length > 0 && g.cues.every((c) => c.role === 'all'));
+  assert.deepEqual(partTakes(CUES, 'all', { [`${g.cues[0].n}:all`]: { path: 'x' } }).map((x) => !!x.take), g.cues.map((_, i) => i === 0));
 });
