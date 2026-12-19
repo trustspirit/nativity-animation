@@ -43,7 +43,7 @@ const SAFE_PATH = /^[0-9]{1,3}\/[A-Za-z0-9]{1,16}-[0-9]{10,16}\.(webm|ogg|m4a|mp
 
 // takes are uploaded by anyone with the public key: ffmpeg reads them only as the format their name
 // says (no guessing, so no playlists or other demuxers that could open further files) and only from disk
-const DEMUXER = { webm: 'matroska', ogg: 'ogg', m4a: 'mov', mp4: 'mov', aac: 'aac', mp3: 'mp3' };
+const DEMUXER = { webm: 'matroska', ogg: 'ogg', m4a: 'mov', mp4: 'mov', aac: 'aac', mp3: 'mp3', wav: 'wav' };
 const takeInput = (file) => ['-protocol_whitelist', 'file', '-f', DEMUXER[file.split('.').pop()], '-i', file];
 
 async function download(take) {
@@ -99,7 +99,11 @@ async function build() {
     const gains = takeGains(takes);
     for (const [k, take] of takes.entries()) {
       const target = resolve(OUT, 'voices', `${cue.n}-${take.role}.wav`);
-      const { loud, late, cut } = await prepare(await download(take), cue, room, target);
+      // a wav at out/stand-ins/<n>-<role>.wav (with PREROLL of silence first) replaces a take that can't be re-recorded
+      const standIn = resolve(OUT, 'stand-ins', `${cue.n}-${take.role}.wav`);
+      const file = (await exists(standIn)) ? standIn : await download(take);
+      if (file === standIn) console.log(`  #${cue.n} ${ROLES[take.role].label}: 녹음 대신 ${standIn} 을(를) 씁니다`);
+      const { loud, late, cut } = await prepare(file, cue, room, target);
       lateness.push(late);
       if (cut) console.log(`  #${cue.n} ${ROLES[take.role].label}: 다음 줄까지 다 읽지 못해 끝을 줄였습니다`);
       // ffmpeg reports a take with no sound at all as "-inf", which Number() turns into NaN
