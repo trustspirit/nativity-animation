@@ -86,3 +86,15 @@ export function musicLevel(t, windows = WINDOWS, { level = DUCK.level, attack = 
   }
   return 1 - (1 - level) * ease(depth);
 }
+
+/** ffmpeg `asendcmd` lines that follow musicLevel(): the volume at every tenth of a second where it changes. */
+export function duckCommands(volume, total = DURATION) {
+  const lines = [];
+  let prev = null;
+  for (let i = 0; i <= total * 10; i++) {
+    const t = i / 10, v = +(volume * musicLevel(t)).toFixed(3);
+    if (v !== prev) lines.push(`${t.toFixed(1)} volume volume ${v};`);
+    prev = v;
+  }
+  return lines.join('\n') + '\n';
+}

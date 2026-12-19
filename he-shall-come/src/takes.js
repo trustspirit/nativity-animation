@@ -77,3 +77,17 @@ export async function takeUrl(take) {
   }
   return played.get(take.path);
 }
+
+/**
+ * The voices that go into the film, line by line: `{ cue, takes }`. A line read by one part uses that
+ * part's take. A line read together uses the group's own take (script.html?role=all) when there is
+ * one, and otherwise every reader's own take of it, to be laid on top of each other.
+ */
+export function filmTakes(cues, takes) {
+  const all = Object.values(takes);
+  return cues.map((cue) => {
+    if (cue.role !== 'all') return { cue, takes: [takes[takeKey(cue.n, cue.role)]].filter(Boolean) };
+    const group = takes[takeKey(cue.n, 'all')];
+    return { cue, takes: group ? [group] : all.filter((t) => t.cue === cue.n) };
+  });
+}

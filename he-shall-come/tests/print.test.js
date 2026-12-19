@@ -79,3 +79,11 @@ test('togetherGroup: only the lines read together, recorded under the part all',
   assert.ok(g.cues.length > 0 && g.cues.every((c) => c.role === 'all'));
   assert.deepEqual(partTakes(CUES, 'all', { [`${g.cues[0].n}:all`]: { path: 'x' } }).map((x) => !!x.take), g.cues.map((_, i) => i === 0));
 });
+
+test('filmTakes: own part per line; a group take wins on lines read together, else every reader', async () => {
+  const { filmTakes } = await import('../src/takes.js');
+  const cues = [{ n: 1, role: 'micah' }, { n: 2, role: 'all' }, { n: 3, role: 'all' }, { n: 4, role: 'magi' }];
+  const takes = { '1:micah': { cue: 1, role: 'micah' }, '2:all': { cue: 2, role: 'all' }, '2:micah': { cue: 2, role: 'micah' },
+    '3:micah': { cue: 3, role: 'micah' }, '3:magi': { cue: 3, role: 'magi' } };
+  assert.deepEqual(filmTakes(cues, takes).map((x) => x.takes.map((t) => t.role)), [['micah'], ['all'], ['micah', 'magi'], []]);
+});
