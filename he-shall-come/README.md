@@ -76,10 +76,10 @@ Google Chrome 과 ffmpeg 가 설치되어 있어야 합니다.
 
 ```bash
 npm run music                                        # 처음 한 번: music/soundtrack.m4a
-npm run voices -- --mux out/he-shall-come-1080p.mp4  # out/he-shall-come-1080p-final.mp4
+npm run voices -- --mux out/he-shall-come-1080p-subs.mp4  # 자막 입힌 영상 → out/he-shall-come-1080p-subs-final.mp4
 ```
 
 - 줄마다 최신 녹음을 공개 키로 내려받아 `out/takes/`에 둡니다(사람 목소리이므로 git에 넣지 않음). 다시 실행하면 새로 녹음된 줄만 받습니다.
 - 녹음 앞의 0.4초(`PREROLL`)를 자르고, 낭독자가 늦게 들어온 만큼 당겨 목소리가 줄 시작에 맞게 합니다. 모든 녹음을 같은 크기(−18 LUFS)로 맞춥니다.
-- "다 함께" 줄은 함께 녹음한 것(`?role=all`)이 있으면 그것을, 없으면 각자 녹음한 것을 겹쳐 씁니다.
+- "다 함께" 줄은 함께 녹음한 것(`?role=all`)과 각자 녹음한 것을 모두 겹칩니다. 함께 녹음한 것과 각자의 목소리가 소리의 절반씩을 나눠 가져, 방 전체 소리와 한 사람 한 사람이 다 들리면서도 다른 줄과 같은 크기가 됩니다.
 - 줄을 새로 녹음하거나 다시 녹음했으면 이 명령만 다시 실행하면 됩니다. 그림은 다시 그리지 않아도 됩니다.

@@ -80,14 +80,27 @@ export async function takeUrl(take) {
 
 /**
  * The voices that go into the film, line by line: `{ cue, takes }`. A line read by one part uses that
- * part's take. A line read together uses the group's own take (script.html?role=all) when there is
- * one, and otherwise every reader's own take of it, to be laid on top of each other.
+ * part's take. A line read together uses everything recorded for it: the group's own take
+ * (script.html?role=all) and every reader's own take, laid on top of each other.
  */
 export function filmTakes(cues, takes) {
   const all = Object.values(takes);
-  return cues.map((cue) => {
-    if (cue.role !== 'all') return { cue, takes: [takes[takeKey(cue.n, cue.role)]].filter(Boolean) };
-    const group = takes[takeKey(cue.n, 'all')];
-    return { cue, takes: group ? [group] : all.filter((t) => t.cue === cue.n) };
-  });
+  return cues.map((cue) => ({
+    cue,
+    takes: cue.role === 'all'
+      ? all.filter((t) => t.cue === cue.n).sort((a, b) => (a.role === 'all' ? -1 : b.role === 'all' ? 1 : 0))
+      : [takes[takeKey(cue.n, cue.role)]].filter(Boolean),
+  }));
+}
+
+/**
+ * How loud each of a line's takes goes into the mix (all takes are first brought to the same
+ * loudness). Voices that are not in step add up by power, so n of them at 1/√n sound as loud as one.
+ * On a line read together, the group's take and the readers' own takes get half the power each, so
+ * the room and every single voice are both heard, and the line is as loud as any other.
+ */
+export function takeGains(takes) {
+  const group = takes.filter((t) => t.role === 'all').length, own = takes.length - group;
+  const share = group && own ? 2 : 1;
+  return takes.map((t) => 1 / Math.sqrt(share * (t.role === 'all' ? group : own)));
 }

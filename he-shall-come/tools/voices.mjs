@@ -15,7 +15,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CUES, ROLES, DURATION } from '../src/script.js';
 import { SUPABASE_URL, KEY } from '../src/supabase.js';
-import { fetchTakes, filmTakes } from '../src/takes.js';
+import { fetchTakes, filmTakes, takeGains } from '../src/takes.js';
 import { SOUNDTRACK, duckCommands, DUCK } from '../src/music.js';
 
 const PREROLL = 0.4;   // = PREROLL in src/tasks.js (not imported: that module is for the browser)
@@ -96,14 +96,14 @@ async function build() {
   for (const [i, { cue, takes }] of lines.entries()) {
     const room = (lines[i + 1]?.cue.start ?? DURATION) - cue.start;
     if (!takes.length) { missing.push(cue); continue; }
-    for (const take of takes) {
+    const gains = takeGains(takes);
+    for (const [k, take] of takes.entries()) {
       const target = resolve(OUT, 'voices', `${cue.n}-${take.role}.wav`);
       const { loud, late, cut } = await prepare(await download(take), cue, room, target);
       lateness.push(late);
       if (cut) console.log(`  #${cue.n} ${ROLES[take.role].label}: 다음 줄까지 다 읽지 못해 끝을 줄였습니다`);
       if (loud < -45) console.log(`  #${cue.n} ${ROLES[take.role].label}: 거의 소리가 없습니다 (${loud.toFixed(0)} LUFS)`);
-      // several readers of one line together are as loud as one
-      parts.push({ file: target, at: cue.start, gain: 1 / Math.sqrt(takes.length) });
+      parts.push({ file: target, at: cue.start, gain: gains[k] });
     }
   }
   // lay every take at its line's start; amix divides by the number of inputs, so multiply it back
