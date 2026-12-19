@@ -41,6 +41,11 @@ function run(command, args, { stderr = false } = {}) {
 // the table is writable with the public key, so a path is only trusted in the shape the database allows
 const SAFE_PATH = /^[0-9]{1,3}\/[A-Za-z0-9]{1,16}-[0-9]{10,16}\.(webm|ogg|m4a|mp4|aac|mp3)$/;
 
+// takes are uploaded by anyone with the public key: ffmpeg reads them only as the format their name
+// says (no guessing, so no playlists or other demuxers that could open further files) and only from disk
+const DEMUXER = { webm: 'matroska', ogg: 'ogg', m4a: 'mov', mp4: 'mov', aac: 'aac', mp3: 'mp3' };
+const takeInput = (file) => ['-protocol_whitelist', 'file', '-f', DEMUXER[file.split('.').pop()], '-i', file];
+
 async function download(take) {
   if (!SAFE_PATH.test(take.path) || !(take.role in ROLES)) throw new Error(`알 수 없는 녹음 경로: ${take.path}`);
   const file = resolve(OUT, 'takes', take.path);
@@ -57,7 +62,7 @@ async function download(take) {
  * a little after the words start to colour, and some take a little longer than the line's time.
  */
 async function speech(file) {
-  const log = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `atrim=start=${PREROLL},asetpts=PTS-STARTPTS,highpass=f=80,silencedetect=noise=-38dB:d=0.12`, '-f', 'null', '-'], { stderr: true });
+  const log = await run('ffmpeg', ['-hide_banner', '-nostats', ...takeInput(file), '-af', `atrim=start=${PREROLL},asetpts=PTS-STARTPTS,highpass=f=80,silencedetect=noise=-38dB:d=0.12`, '-f', 'null', '-'], { stderr: true });
   const length = Number((log.match(/time=(\d+):(\d+):([\d.]+)/g) || []).pop()?.split('=')[1].split(':').reduce((t, x) => t * 60 + Number(x), 0) || 0);
   const quiet = [...log.matchAll(/silence_start: (-?[\d.]+)(?:[\s\S]*?silence_end: ([\d.]+))?/g)].map((m) => [Math.max(0, Number(m[1])), m[2] === undefined ? Infinity : Number(m[2])]);
   const start = quiet[0] && quiet[0][0] <= 0.05 ? quiet[0][1] : 0;
@@ -73,14 +78,14 @@ async function prepare(file, cue, room, target) {
   // keep the whole voice (a slow reader's last syllable too) but stop before the next line's voice
   const said = voice.end - late + 0.3, keep = Math.max(0.5, Math.min(Math.max(cue.end - cue.start + TAIL, said), room + 0.15, voice.length - late));
   const trim = `atrim=start=${(PREROLL + late).toFixed(3)},asetpts=PTS-STARTPTS,highpass=f=80,atrim=0:${keep.toFixed(3)}`;
-  const log = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-af', `${trim},loudnorm=I=${LOUD}:TP=-2:print_format=json`, '-f', 'null', '-'], { stderr: true });
+  const log = await run('ffmpeg', ['-hide_banner', '-nostats', ...takeInput(file), '-af', `${trim},loudnorm=I=${LOUD}:TP=-2:print_format=json`, '-f', 'null', '-'], { stderr: true });
   const m = JSON.parse(log.slice(log.lastIndexOf('{')));
   // a near-silent take (no one spoke) is left as it is rather than blown up into noise
   const norm = Number(m.input_i) > -60
     ? `,loudnorm=I=${LOUD}:TP=-2:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`
     : '';
   const fade = Math.min(FADE, keep / 3);
-  await run('ffmpeg', ['-loglevel', 'error', '-y', '-i', file, '-af', `${trim},afade=t=in:d=0.03${norm},aresample=48000,afade=t=out:st=${(keep - fade).toFixed(3)}:d=${fade.toFixed(3)}`, '-ac', '1', target]);
+  await run('ffmpeg', ['-loglevel', 'error', '-y', ...takeInput(file), '-af', `${trim},afade=t=in:d=0.03${norm},aresample=48000,afade=t=out:st=${(keep - fade).toFixed(3)}:d=${fade.toFixed(3)}`, '-ac', '1', target]);
   return { loud: Number(m.input_i), late, cut: said > keep + 0.05 && keep <= room + 0.15 + 1e-6 && keep < voice.length - late - 0.05 };
 }
 
