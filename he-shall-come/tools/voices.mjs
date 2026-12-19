@@ -92,7 +92,7 @@ async function prepare(file, cue, room, target) {
 async function build() {
   const lines = filmTakes(CUES, await fetchTakes());
   await mkdir(resolve(OUT, 'voices'), { recursive: true });
-  const parts = [], missing = [], lateness = [];
+  const parts = [], missing = [], silent = [], lateness = [];
   for (const [i, { cue, takes }] of lines.entries()) {
     const room = (lines[i + 1]?.cue.start ?? DURATION) - cue.start;
     if (!takes.length) { missing.push(cue); continue; }
@@ -102,7 +102,8 @@ async function build() {
       const { loud, late, cut } = await prepare(await download(take), cue, room, target);
       lateness.push(late);
       if (cut) console.log(`  #${cue.n} ${ROLES[take.role].label}: 다음 줄까지 다 읽지 못해 끝을 줄였습니다`);
-      if (loud < -45) console.log(`  #${cue.n} ${ROLES[take.role].label}: 거의 소리가 없습니다 (${loud.toFixed(0)} LUFS)`);
+      // ffmpeg reports a take with no sound at all as "-inf", which Number() turns into NaN
+      if (!(loud > -45)) { silent.push({ cue, take }); console.log(`  #${cue.n} ${ROLES[take.role].label}: 소리가 녹음되지 않았습니다 (${Number.isFinite(loud) ? `${loud.toFixed(0)} LUFS` : '무음'}) — 다시 녹음이 필요합니다`); }
       parts.push({ file: target, at: cue.start, gain: gains[k] });
     }
   }
@@ -114,6 +115,7 @@ async function build() {
   await writeFile(script, [...chains, mix].join(';\n'));
   await run('ffmpeg', ['-loglevel', 'error', '-y', ...inputs, '-filter_complex_script', script, '-map', '[out]', '-ac', '1', resolve(OUT, 'voices.wav')]);
   console.log(`목소리: out/voices.wav — ${lines.length - missing.length}/${lines.length}줄 · 늦게 들어온 녹음을 줄 시작에 맞춤 (평균 ${(lateness.reduce((a, b) => a + b, 0) / lateness.length).toFixed(2)}초, 최대 ${Math.max(...lateness).toFixed(2)}초)`);
+  if (silent.length) console.log(`소리 없이 녹음된 줄 (다시 녹음): ${silent.map(({ cue, take }) => `#${cue.n} ${ROLES[take.role].label}`).join(', ')}`);
   if (missing.length) console.log(`아직 녹음이 없는 줄: ${missing.map((c) => `#${c.n} ${ROLES[c.role].label}`).join(', ')}`);
 }
 
